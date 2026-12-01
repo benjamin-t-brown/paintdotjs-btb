@@ -19,7 +19,8 @@ STATUSES = ('queued', 'ready', 'in_progress', 'needs_review', 'done', 'blocked',
 CONTROL_FILES = ('AGENTS.md', 'CLAUDE.md', 'agent/RULES.md', 'agent/LEAD.md', 'agent/tools.json',
                  'tools/agent_control/common.py', 'tools/agent_control/supervise.py',
                  'tools/agent_control/continuous.py', 'tools/agent_control/verify.py',
-                 'tools/agent_control/smoke.cjs', 'tools/agent_control/status_summary.py')
+                 'tools/agent_control/smoke.cjs', 'tools/agent_control/smoke-electron-main.cjs',
+                 'tools/agent_control/status_summary.py')
 
 
 def utc():

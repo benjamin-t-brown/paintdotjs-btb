@@ -2,7 +2,9 @@
 
 These rules apply to every worker, planner and reviewer launched by `tools/agent_control/`.
 `AGENTS.md` above is the project's code style and debugging guide and applies as well, except
-where this file narrows it (unattended passes use the browser smoke runner, not Electron).
+where this file narrows it: unattended passes test through `tools/agent_control/smoke.cjs`, which
+drives its own hidden Electron window, instead of a CDP-attached instance (managed Chrome on this
+machine forbids remote debugging).
 
 ## Objective
 

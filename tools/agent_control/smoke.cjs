@@ -1,16 +1,18 @@
-// Browser smoke and probe runner: serve the repository, load the built web app in system Chrome,
-// run the startup check plus every tests/smoke/*.cjs probe (or only --probe FILE), fail on page
-// errors or failed assertions, and keep a screenshot and console log per probe.
+// Browser smoke and probe runner: serve the repository, load the built web app in the project's
+// Electron (a hidden window; managed Chrome on this machine forbids remote debugging), run the
+// startup check plus every tests/smoke/*.cjs probe (or only --probe FILE), fail on page errors or
+// failed assertions, and keep a screenshot and console log per probe.
 //
 // A probe is a CommonJS module: module.exports = async ({page, app, shot, assert, log}) => {...}
 // where app(fn, ...args) evaluates fn in the page, shot(name) saves a screenshot, and
 // assert(condition, message) records a failure. Real input goes through page.keyboard/mouse.
 //
-// Usage: node tools/agent_control/smoke.cjs [--probe FILE] [--out DIR] [--chrome PATH]
+// Usage: node tools/agent_control/smoke.cjs [--probe FILE] [--out DIR]
 const http = require('node:http');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
-const {chromium} = require('playwright-core');
+const {_electron: electron} = require('playwright-core');
 
 const root = path.resolve(__dirname, '../..');
 const args = process.argv.slice(2);
@@ -20,8 +22,8 @@ const option = (name, fallback) => {
 };
 const outDir = path.resolve(root, option('--out', 'build/smoke'));
 const onlyProbe = option('--probe', null);
-const chromePath = option('--chrome', process.env.PDJ_CHROME
-    || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
+const electronPath = require(path.join(root, 'node_modules/electron'));
+const electronMain = path.join(__dirname, 'smoke-electron-main.cjs');
 const types = {
     '.html': 'text/html', '.js': 'text/javascript', '.cjs': 'text/javascript', '.css': 'text/css',
     '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.wasm': 'application/wasm',
@@ -55,14 +57,16 @@ function probeFiles() {
         .map(name => path.join(directory, name));
 }
 
-async function runOne(browser, base, name, body) {
+async function runOne(base, name, body) {
     const directory = path.join(outDir, name);
     fs.mkdirSync(directory, {recursive: true});
     const failures = [];
     const log = [];
-    // A fresh context per probe: no shared storage, settings or plugins between probes.
-    const context = await browser.newContext({viewport: {width: 1280, height: 800}});
-    const page = await context.newPage();
+    // A fresh Electron process and profile per probe: no shared storage, settings or plugins.
+    const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'pdj-smoke-'));
+    const url = base + '/index.html?skipWelcome&createBlankDocument';
+    const application = await electron.launch({executablePath: electronPath, args: [electronMain, url, profile]});
+    const page = await application.firstWindow();
     page.on('pageerror', error => failures.push('pageerror: ' + error.message));
     page.on('console', message => {
         log.push(`[${message.type()}] ${message.text()}`);
@@ -72,7 +76,7 @@ async function runOne(browser, base, name, body) {
     });
     page.on('requestfailed', request => log.push('requestfailed: ' + request.url()));
     try {
-        await page.goto(base + '/index.html?skipWelcome&createBlankDocument', {waitUntil: 'load'});
+        await page.waitForLoadState('load');
         await page.waitForFunction(() => window.app && window.app.activeDocumentWorkspace, null, {timeout: 30000});
         await page.waitForTimeout(500);
         let shots = 0;
@@ -96,7 +100,13 @@ async function runOne(browser, base, name, body) {
         failures.push('exception: ' + (error.stack || error));
         await page.screenshot({path: path.join(directory, 'failure.png')}).catch(() => {});
     } finally {
-        await context.close();
+        // Close normally, but never let a stuck window hang the gate.
+        let stuck = setTimeout(() => {
+            application.process().kill('SIGKILL');
+        }, 10000);
+        await application.close().catch(() => {});
+        clearTimeout(stuck);
+        fs.rmSync(profile, {recursive: true, force: true});
     }
     fs.writeFileSync(path.join(directory, 'console.log'), log.concat(failures.map(f => 'FAIL ' + f)).join('\n') + '\n');
     return failures;
@@ -121,7 +131,6 @@ async function main() {
     fs.mkdirSync(outDir, {recursive: true});
     const server = await serve();
     const base = `http://127.0.0.1:${server.address().port}`;
-    const browser = await chromium.launch({executablePath: chromePath, headless: true});
     let failed = 0;
     try {
         let runs = onlyProbe ? [] : [['startup', startup]];
@@ -130,7 +139,7 @@ async function main() {
             runs.push([path.basename(file, '.cjs'), require(file)]);
         }
         for (let [name, body] of runs) {
-            let failures = await runOne(browser, base, name, body);
+            let failures = await runOne(base, name, body);
             if (failures.length) {
                 failed += 1;
                 console.error(`FAIL ${name}\n  ` + failures.join('\n  '));
@@ -140,7 +149,6 @@ async function main() {
         }
         console.log(`${runs.length - failed}/${runs.length} passed; artifacts in ${path.relative(root, outDir)}/`);
     } finally {
-        await browser.close();
         server.close();
     }
     process.exit(failed ? 1 : 0);

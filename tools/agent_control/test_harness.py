@@ -70,7 +70,8 @@ class Harness(unittest.TestCase):
         self.root = Path(self.temp.name)
         tools = self.root / 'tools/agent_control'
         tools.mkdir(parents=True)
-        for name in ('common.py', 'supervise.py', 'continuous.py', 'status_summary.py', 'smoke.cjs'):
+        for name in ('common.py', 'supervise.py', 'continuous.py', 'status_summary.py', 'smoke.cjs',
+                     'smoke-electron-main.cjs'):
             shutil.copy(HERE / name, tools / name)
         (tools / 'verify.py').write_text(STUB_VERIFY)
         (self.root / 'agent').mkdir()
