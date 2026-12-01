@@ -26,31 +26,51 @@ class BitmapEffectEngine {
             const gray = Math.round(r * 0.299 + g * 0.587 + b * 0.114);
             return [gray, gray, gray, a];
         }),
+        // After BoltBait's Black and White+ adjustment. The plugin first runs
+        // Paint.NET's Brightness / Contrast (defaults -10 and 10), then turns
+        // every pixel that is not already gray into gray with the chosen
+        // method. The plugin leaves the method list and the contrast slider
+        // unlabelled; the contrast slider is labelled here like Color Balance's.
+        blackAndWhitePlusEffect: this.configurable("blackAndWhitePlusEffect", "black_and_white_plus_effect.png", [
+            this.select("method", "", "paintNet", [
+                ["paintNet", "Paint.NET Method"], ["luminosity", "Luminosity Method"],
+                ["average", "Average Method"], ["lightness", "Lightness Method"],
+                ["maximum", "Maximum Method"], ["minimum", "Minimum Method"]
+            ]),
+            this.range("brightness", "Brightness / Contrast", -100, 100, -10),
+            this.range("contrast", "Contrast", -100, 100, 10)
+        ], (r, g, b, a, values) => this.blackAndWhitePlus(r, g, b, a, values)),
         brightnessAndContrastAdjustment: this.configurable(
             "brightnessAndContrastAdjustment", "brightness_and_contrast_adjustment.png",
             [this.range("brightness", "Brightness", -100, 100, 0), this.range("contrast", "Contrast", -100, 100, 0)],
-            (r, g, b, a, values) => {
-                const intensity = Math.round(r * 0.299 + g * 0.587 + b * 0.114);
-                let multiply = 1;
-                let divide = 1;
-                if (values.contrast < 0) {
-                    multiply = values.contrast + 100;
-                    divide = 100;
-                } else if (values.contrast > 0) {
-                    multiply = 100;
-                    divide = 100 - values.contrast;
-                }
-                if (divide === 0) {
-                    const value = intensity + values.brightness < 128 ? 0 : 255;
-                    return [value, value, value, a];
-                }
-                const adjustment = divide === 100
-                    ? (intensity - 127) * multiply / divide + 127 - intensity + values.brightness
-                    : (intensity - 127 + values.brightness) * multiply / divide + 127 - intensity;
-                const apply = channel => channel + adjustment;
-                return [apply(r), apply(g), apply(b), a];
-            }
+            (r, g, b, a, values) => this.brightnessAndContrast(r, g, b, a, values.brightness, values.contrast)
         ),
+        // After BoltBait's Color Balance adjustment. The plugin first runs
+        // Paint.NET's Brightness / Contrast on the pixel (sliders 4 and 5; the
+        // plugin leaves the fifth unlabelled, it is the contrast), rounds to
+        // bytes, then shifts the channels. The "/ 2" terms are C# integer
+        // divisions and truncate toward zero.
+        colorBalanceEffect: this.configurable("colorBalanceEffect", "color_balance_effect.png", [
+            this.range("cyanRed", "Cyan - Red", -100, 100, 0),
+            this.range("magentaGreen", "Magenta - Green", -100, 100, 0),
+            this.range("yellowBlue", "Yellow - Blue", -100, 100, 0),
+            this.range("brightness", "Brightness / Contrast", -100, 100, 0),
+            this.range("contrast", "Contrast", -100, 100, 0)
+        ], (r, g, b, a, values) => {
+            const adjusted = this.brightnessAndContrast(r, g, b, a, values.brightness, values.contrast);
+            const cyanRedHalf = Math.trunc(values.cyanRed / 2);
+            const magentaGreenHalf = Math.trunc(values.magentaGreen / 2);
+            const yellowBlueHalf = Math.trunc(values.yellowBlue / 2);
+            const red = Math.round(Math.max(0, Math.min(255, adjusted[0])));
+            const green = Math.round(Math.max(0, Math.min(255, adjusted[1])));
+            const blue = Math.round(Math.max(0, Math.min(255, adjusted[2])));
+            return [
+                red + values.cyanRed - magentaGreenHalf - yellowBlueHalf,
+                green - cyanRedHalf + values.magentaGreen - yellowBlueHalf,
+                blue - cyanRedHalf - magentaGreenHalf + values.yellowBlue,
+                a
+            ];
+        }),
         curvesEffect: this.configurable("curvesEffect", "curves_effect.png", [
             this.select("channel", "Transfer Map", "luminosity", [
                 ["luminosity", "Luminosity"], ["rgb", "RGB"]
@@ -148,7 +168,33 @@ class BitmapEffectEngine {
                 b - values.temperature * 0.8 + values.tint * 0.15,
                 a
             ]
-        )
+        ),
+        // After BoltBait's Transparency adjustment. A negative amount scales the
+        // alpha down towards 0, a positive amount raises it towards 255. With
+        // "Ignore transparent pixels" on (the default) fully transparent pixels
+        // are left alone; with it off they take the secondary color and the
+        // same alpha change (so a positive amount makes them visible).
+        transparencyEffect: this.configurable("transparencyEffect", "transparency_effect.png", [
+            this.range("amount", "Transparent to Opaque", -100, 100, 0),
+            this.checkbox("ignoreTransparent", "Ignore transparent pixels", true)
+        ], (r, g, b, a, values, secondary) => {
+            if (a === 0 && values.ignoreTransparent) {
+                return [r, g, b, a];
+            }
+            // The plugin truncates the new alpha to a byte.
+            const alpha = values.amount < 0
+                ? a + a * (values.amount / 100)
+                : a + (255 - a) * values.amount / 100;
+            const clamped = Math.floor(Math.max(0, Math.min(255, alpha)));
+            if (a === 0) {
+                return [secondary[0], secondary[1], secondary[2], clamped];
+            }
+            return [r, g, b, clamped];
+        }, () => {
+            const colors = FormRegistry.get("colorsForm");
+            const color = colors === null ? Color.WHITE : colors.secondaryColor;
+            return [color.red, color.green, color.blue];
+        })
     });
 
     static ROTATE_ZOOM = Object.freeze({
@@ -415,6 +461,20 @@ class BitmapEffectEngine {
             this.range("thickness", "Thickness", 1, 70, 3), this.range("intensity", "Intensity", 0, 100, 50),
             this.range("quality", "Quality", 1, 9, 8)
         ], (source, width, height, values) => this.outline(source, width, height, values)),
+        // After BoltBait's Alpha to Gray plugin: the alpha channel becomes an opaque
+        // gray. The plugin's single "Invert" checkbox is off by default, and in
+        // that state the gray is inverted (255 - alpha); checking it gives alpha.
+        alphaToGrayEffect: this.configurableSpatial("alphaToGrayEffect", "alpha_to_gray_effect.png", [
+            this.checkbox("invert", "Invert", false)
+        ], (source, width, height, values) => this.alphaToGray(source, width, height, values.invert)),
+        // After BoltBait's Switch Gray to Alpha plugin: the pixel's gray value
+        // (Paint.NET intensity) becomes alpha and the color becomes solid black
+        // (deleting white) or solid white (deleting black).
+        grayToAlphaEffect: this.configurableSpatial("grayToAlphaEffect", "gray_to_alpha_effect.png", [
+            this.select("delete", "Switch gray to alpha by deleting", "white", [
+                ["white", "White"], ["black", "Black"]
+            ])
+        ], (source, width, height, values) => this.grayToAlpha(source, width, height, values.delete === "black")),
 
         glowEffect: this.configurableSpatial("glowEffect", "glow_effect.png", [
             this.range("radius", "Radius", 1, 20, 6), this.range("brightness", "Brightness", -100, 100, 10),
@@ -444,6 +504,24 @@ class BitmapEffectEngine {
             this.range("scale", "Scale", 2, 1000, 250), this.range("roughness", "Roughness", 0, 1, .5, .01),
             this.range("seed", "Seed", 0, 255, 0)
         ], (source, width, height, values) => this.clouds(source, width, height, values)),
+        // After BoltBait's Grid / Checkerboard plugin (v4.5). The plugin leaves the
+        // two choice lists and the two color pickers unlabelled and gives the
+        // choices their names; the controls, defaults and ranges are the
+        // plugin's. Line width only applies to the grid, and the custom secondary
+        // color only applies when "Use a custom secondary color" is chosen.
+        // Both colors default to the palette colors at dialog open.
+        gridCheckerboardEffect: this.configurableSpatial("gridCheckerboardEffect", "grid_checkerboard_effect.png", [
+            this.select("mode", "", "grid", [["grid", "Draw a Grid"], ["checkerboard", "Draw a Checker board"]]),
+            this.range("size", "Size", 1, 1000, 10),
+            this.readOnlyUnless(this.range("lineWidth", "Line width", 1, 100, 1), "mode", "grid"),
+            this.color("primaryColor", "", "#000000", () => this.paletteColor(true)),
+            this.select("secondaryMode", "", "source", [
+                ["source", "Use source canvas for secondary color"],
+                ["custom", "Use a custom secondary color:"]
+            ]),
+            this.readOnlyUnless(
+                this.color("secondaryColor", "", "#ffffff", () => this.paletteColor(false)), "secondaryMode", "custom")
+        ], (source, width, height, values) => this.gridCheckerboard(source, width, height, values)),
         juliaFractalEffect: this.fractalDefinition("juliaFractalEffect", "julia_fractal_effect_icon.png", true),
         mandelbrotFractalEffect: this.fractalDefinition("mandelbrotFractalEffect", "mandelbrot_fractal_effect_icon.png", false),
 
@@ -455,8 +533,79 @@ class BitmapEffectEngine {
             this.checkbox("monochrome", "Monochrome", false), this.range("cellSize", "Cell size", 2, 200, 8),
             this.range("angle", "Angle", -180, 180, 0), this.range("blackGeneration", "Black generation", 0, 100, 75),
             this.range("softness", "Softness", 0, 100, 0), this.range("quality", "Quality", 1, 5, 5)
-        ], (source, width, height, values) => this.halftone(source, width, height, values))
+        ], (source, width, height, values) => this.halftone(source, width, height, values)),
+
+        // After BoltBait's Flip plugin. These have no controls and are listed at
+        // the root of the Effects menu (see EffectsMenu.ROOT_EFFECTS).
+        flipHorizontalEffect: this.configurableSpatial(
+            "flipHorizontalEffect", "flip_horizontal_effect.png", [],
+            (source, width, height, _values, mask) => this.flip(source, width, height, mask, true)),
+        flipVerticalEffect: this.configurableSpatial(
+            "flipVerticalEffect", "flip_vertical_effect.png", [],
+            (source, width, height, _values, mask) => this.flip(source, width, height, mask, false))
     });
+
+    // Paint.NET's Brightness / Contrast for one pixel (shared by the
+    // adjustment and by Color Balance). Returns unrounded channel values.
+    static brightnessAndContrast(r, g, b, a, brightness, contrast) {
+        const intensity = Math.round(r * 0.299 + g * 0.587 + b * 0.114);
+        let multiply = 1;
+        let divide = 1;
+        if (contrast < 0) {
+            multiply = contrast + 100;
+            divide = 100;
+        } else if (contrast > 0) {
+            multiply = 100;
+            divide = 100 - contrast;
+        }
+        if (divide === 0) {
+            const value = intensity + brightness < 128 ? 0 : 255;
+            return [value, value, value, a];
+        }
+        const adjustment = divide === 100
+            ? (intensity - 127) * multiply / divide + 127 - intensity + brightness
+            : (intensity - 127 + brightness) * multiply / divide + 127 - intensity;
+        return [r + adjustment, g + adjustment, b + adjustment, a];
+    }
+
+    // Black and White+ for one pixel. Brightness / Contrast is rounded to
+    // bytes first, as the plugin's output surface holds bytes. Pixels that are
+    // already gray keep their value. The Paint.NET and Luminosity methods are
+    // 32-bit float sums truncated to a byte (Math.fround mirrors C# float);
+    // the others truncate a double result.
+    static blackAndWhitePlus(r, g, b, a, values) {
+        const adjusted = this.brightnessAndContrast(r, g, b, a, values.brightness, values.contrast);
+        const red = Math.round(Math.max(0, Math.min(255, adjusted[0])));
+        const green = Math.round(Math.max(0, Math.min(255, adjusted[1])));
+        const blue = Math.round(Math.max(0, Math.min(255, adjusted[2])));
+        let gray = red;
+        if (red !== green || green !== blue) {
+            const weighted = (wr, wg, wb) => Math.trunc(Math.fround(Math.fround(
+                Math.fround(Math.fround(wr) * red) + Math.fround(Math.fround(wg) * green))
+                + Math.fround(Math.fround(wb) * blue)));
+            switch (values.method) {
+                case "luminosity":
+                    gray = weighted(0.2126, 0.7152, 0.0722);
+                    break;
+                case "average":
+                    gray = Math.trunc((red + green + blue) / 3);
+                    break;
+                case "lightness":
+                    gray = Math.trunc((Math.max(red, green, blue) + Math.min(red, green, blue)) / 2);
+                    break;
+                case "maximum":
+                    gray = Math.max(red, green, blue);
+                    break;
+                case "minimum":
+                    gray = Math.min(red, green, blue);
+                    break;
+                default:
+                    gray = weighted(0.299, 0.587, 0.114);
+                    break;
+            }
+        }
+        return [gray, gray, gray, a];
+    }
 
     static instant(id, icon, transform, prepare = null) {
         return {id, icon, controls: [], transform, prepare};
@@ -519,8 +668,28 @@ class BitmapEffectEngine {
         return {type: "checkbox", key, label, defaultValue};
     }
 
-    static color(key, label, defaultValue) {
-        return {type: "color", key, label, defaultValue};
+    // defaultFrom, when given, supplies the default when a dialog opens (the
+    // palette colors); defaultValue is the fallback and what Reset restores.
+    static color(key, label, defaultValue, defaultFrom = null) {
+        return {type: "color", key, label, defaultValue, defaultFrom};
+    }
+
+    // Marks a control read-only (disabled in the dialog) unless another
+    // control's value equals the given one.
+    static readOnlyUnless(control, key, value) {
+        return {...control, readOnlyUnless: {key, value}};
+    }
+
+    // The palette primary or secondary color as "#rrggbb", or null if the
+    // palette is not available (for example in a worker).
+    static paletteColor(primary) {
+        const colors = typeof FormRegistry === "undefined" ? null : FormRegistry.get("colorsForm");
+        if (colors === null) {
+            return null;
+        }
+        const color = primary ? colors.mainColor : colors.secondaryColor;
+        return "#" + [color.red, color.green, color.blue]
+            .map(channel => channel.toString(16).padStart(2, "0")).join("");
     }
 
     static mosaicShapeChoices() {
@@ -567,7 +736,9 @@ class BitmapEffectEngine {
     static defaults(definition) {
         return Object.fromEntries(definition.controls.map(control => [
             control.key,
-            Array.isArray(control.defaultValue)
+            typeof control.defaultFrom === "function"
+                ? (control.defaultFrom() || control.defaultValue)
+                : Array.isArray(control.defaultValue)
                 ? control.defaultValue.map(value => Array.isArray(value) ? [...value] : value)
                 : control.defaultValue
         ]));
@@ -601,6 +772,125 @@ class BitmapEffectEngine {
             for (let channel = 0; channel < 4; ++channel) {
                 output.data[offset + channel] = source.data[offset + channel]
                     + (result[channel] - source.data[offset + channel]) * amount;
+            }
+        }
+        return output;
+    }
+
+    // Mirrors the pixels inside the selection bounds about those bounds (Flip
+    // plugin: dst[x, y] = src[right - 1 - (x - left), y] or the vertical
+    // equivalent). A null mask means the whole image. Pixels outside the
+    // selection are restored from the source by maskResult().
+    static flip(source, width, height, mask, horizontal) {
+        const bounds = PluginPixels.selectionBounds(mask, width, height);
+        const output = new ImageData(new Uint8ClampedArray(source.data), width, height);
+        const from = new Uint32Array(source.data.buffer, source.data.byteOffset, width * height);
+        const to = new Uint32Array(output.data.buffer, output.data.byteOffset, width * height);
+        const left = bounds.x;
+        const top = bounds.y;
+        const right = left + bounds.width;
+        const bottom = top + bounds.height;
+
+        for (let y = top; y < bottom; ++y) {
+            const sourceY = horizontal ? y : bottom - 1 - (y - top);
+            for (let x = left; x < right; ++x) {
+                const sourceX = horizontal ? right - 1 - (x - left) : x;
+                to[y * width + x] = from[sourceY * width + sourceX];
+            }
+        }
+        return output;
+    }
+
+    // Alpha to Gray plugin: every pixel becomes an opaque gray equal to its
+    // alpha (Invert checked) or to 255 - alpha (Invert unchecked, the default).
+    static alphaToGray(source, width, height, invert) {
+        const output = new ImageData(new Uint8ClampedArray(source.data), width, height);
+        const data = output.data;
+        for (let offset = 0; offset < data.length; offset += 4) {
+            const gray = invert ? data[offset + 3] : 255 - data[offset + 3];
+            data[offset] = gray;
+            data[offset + 1] = gray;
+            data[offset + 2] = gray;
+            data[offset + 3] = 255;
+        }
+        return output;
+    }
+
+    // Gray to Alpha plugin: the Paint.NET intensity of each pixel becomes its
+    // alpha. Deleting white gives solid black with alpha 255 - gray; deleting
+    // black gives solid white with alpha gray.
+    static grayToAlpha(source, width, height, deleteBlack) {
+        const output = new ImageData(new Uint8ClampedArray(source.data), width, height);
+        const data = output.data;
+        const color = deleteBlack ? 255 : 0;
+        for (let offset = 0; offset < data.length; offset += 4) {
+            const gray = (7471 * data[offset + 2] + 38470 * data[offset + 1] + 19595 * data[offset]) >> 16;
+            data[offset] = color;
+            data[offset + 1] = color;
+            data[offset + 2] = color;
+            data[offset + 3] = deleteBlack ? gray : 255 - gray;
+        }
+        return output;
+    }
+
+    // Grid / Checkerboard plugin. Pixels are tested by their absolute position
+    // in the layer (not relative to the selection). Grid: a pixel is a line
+    // pixel when, for some k below the line width, (x - k) or (y - k) is a
+    // multiple of the size, so lines grow right and down from the lattice
+    // (C# remainders keep the dividend's sign, like JavaScript's %).
+    // Checkerboard: a cell is primary when its column and row indexes
+    // (position / size, truncated) have the same parity, so the cell at the
+    // top left is primary. Non-line pixels get the custom secondary color or
+    // keep the source pixel.
+    static gridCheckerboard(source, width, height, values) {
+        const output = new ImageData(new Uint8ClampedArray(source.data), width, height);
+        const data = output.data;
+        const parse = hex => [
+            parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)
+        ];
+        const primary = parse(values.primaryColor);
+        const secondary = parse(values.secondaryColor);
+        const custom = values.secondaryMode === "custom";
+        const size = values.size;
+        const checkerboard = values.mode === "checkerboard";
+
+        const columnLine = new Uint8Array(width);
+        const rowLine = new Uint8Array(height);
+        if (!checkerboard) {
+            const mark = (line, length) => {
+                for (let position = 0; position < length; ++position) {
+                    for (let k = 0; k < values.lineWidth; ++k) {
+                        if ((position - k) % size === 0) {
+                            line[position] = 1;
+                        }
+                    }
+                }
+            };
+            mark(columnLine, width);
+            mark(rowLine, height);
+        }
+
+        for (let y = 0; y < height; ++y) {
+            const rowIndex = Math.floor(y / size);
+            for (let x = 0; x < width; ++x) {
+                let isPrimary;
+                if (checkerboard) {
+                    isPrimary = (Math.floor(x / size) % 2 === 0) === (rowIndex % 2 === 0);
+                } else {
+                    isPrimary = columnLine[x] === 1 || rowLine[y] === 1;
+                }
+                const offset = (y * width + x) * 4;
+                if (isPrimary) {
+                    data[offset] = primary[0];
+                    data[offset + 1] = primary[1];
+                    data[offset + 2] = primary[2];
+                    data[offset + 3] = 255;
+                } else if (custom) {
+                    data[offset] = secondary[0];
+                    data[offset + 1] = secondary[1];
+                    data[offset + 2] = secondary[2];
+                    data[offset + 3] = 255;
+                }
             }
         }
         return output;

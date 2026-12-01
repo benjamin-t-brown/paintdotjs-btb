@@ -5,7 +5,7 @@
       "id": "bb-flip-001",
       "title": "R9+R10: Flip Horizontal and Flip Vertical effects",
       "kind": "extension",
-      "status": "ready",
+      "status": "done",
       "depends_on": [],
       "verification": "smoke",
       "request": "docs/requests/2026-11-30-1.md R9+R10",
@@ -21,13 +21,99 @@
         "On an asymmetric probe image, Flip Horizontal mirrors pixels left to right and Flip Vertical top to bottom, checked pixel by pixel with getImageData.",
         "With a rectangular selection, only pixels inside the selection change, mirrored about the selection bounds, and each apply adds exactly one history entry that undo reverts.",
         "NOTICE.md has a Third-party effect ports section crediting BoltBait for both effects."
-      ]
+      ],
+      "loop_attempts": 1,
+      "run_id": "20261201T010420-bb-flip-001-9beb60",
+      "started": "2026-12-01T01:04:21.069491+00:00",
+      "finished": "2026-12-01T01:08:29.645628+00:00",
+      "last_run": "build/agent-runs/20261201T010420-bb-flip-001-9beb60",
+      "review": {
+        "decision": "accept",
+        "reason": "All four criteria hold. I reran tests/smoke/bb-flip-001.cjs and it passed. The supervisor's smoke verification also passed. The pixel math matches the decompiled FlipHEffect: dst[k,j] = src[right-1-(k-left), j]. Vertical mirrors the same way. Selection handling goes through the existing maskResult path. The change is reachable from the UI through the new root entries in EffectsMenu. The code follows the AGENTS.md style rules (braces, one class per file, no new files). One minor gap: the menu screenshot was taken mid fade-in, so it is semi-transparent, but the entries are readable.",
+        "checks": [
+          {
+            "criterion": "Effects shows Flip Horizontal and Flip Vertical at the root of the menu after the submenus, opened by real clicks in tests/smoke/bb-flip-001.cjs with a screenshot.",
+            "passed": true,
+            "evidence": [
+              {
+                "path": "tests/smoke/bb-flip-001.cjs",
+                "detail": "Opens Effects and clicks each entry with page.mouse.click. It asserts the order: submenus, then a separator, then Flip Horizontal and Flip Vertical as the last entries. It also asserts that both icons load."
+              },
+              {
+                "path": "build/review/bb-flip-001/bb-flip-001/console.log",
+                "detail": "Menu order from my rerun: Artistic | Blurs | Color | Distort | Noise | Object | Photo | Render | Stylize | [separator] | Flip Horizontal | Flip Vertical. Both icons loaded."
+              },
+              {
+                "path": "build/review/bb-flip-001/bb-flip-001/01-effects-menu-root-entries.png",
+                "detail": "Screenshot shows the two flip entries with icons below the submenus. It was taken during the fade-in, so the popup is semi-transparent but readable."
+              },
+              {
+                "path": "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+                "detail": "ROOT_EFFECTS and createBuiltInEntry. createEffectEntries adds a separator, then the root built-ins sorted together with root plugin effects."
+              }
+            ]
+          },
+          {
+            "criterion": "On an asymmetric probe image, Flip Horizontal mirrors pixels left to right and Flip Vertical top to bottom, checked pixel by pixel with getImageData.",
+            "passed": true,
+            "evidence": [
+              {
+                "path": "tests/smoke/bb-flip-001.cjs",
+                "detail": "Uses an 800x600 image where every pixel depends on both x and y. compare() checks every pixel and all four channels against the expected mirror via getImageData."
+              },
+              {
+                "path": "build/review/bb-flip-001/bb-flip-001/console.log",
+                "detail": "Full image, horizontal and vertical: wrongInside 0, wrongOutside 0."
+              },
+              {
+                "path": "js/src/engine/document/effect/BitmapEffectEngine.js",
+                "detail": "BitmapEffectEngine.flip is the same math as reference/decompiled/Flip/Flip/FlipHEffect.cs: dst[x] = src[right-1-(x-left)]. The vertical case is symmetric."
+              }
+            ]
+          },
+          {
+            "criterion": "With a rectangular selection, only pixels inside the selection change, mirrored about the selection bounds, and each apply adds exactly one history entry that undo reverts.",
+            "passed": true,
+            "evidence": [
+              {
+                "path": "tests/smoke/bb-flip-001.cjs",
+                "detail": "Selection x=101, y=53, 211x97, with odd width and height. Asserts the inside pixels mirror about the bounds, the outside pixels are byte-identical, exactly one history entry is added per apply (with and without a selection), and undo restores the original."
+              },
+              {
+                "path": "build/review/bb-flip-001/bb-flip-001/console.log",
+                "detail": "Selection horizontal and vertical: wrongInside 0, wrongOutside 0, changedOutside 0. The probe passed on my rerun."
+              },
+              {
+                "path": "js/src/engine/document/effect/BitmapEffectEngine.js",
+                "detail": "Bounds come from PluginPixels.selectionBounds(mask). The existing apply/maskResult path restores pixels outside the selection."
+              }
+            ]
+          },
+          {
+            "criterion": "NOTICE.md has a Third-party effect ports section crediting BoltBait for both effects.",
+            "passed": true,
+            "evidence": [
+              {
+                "path": "NOTICE.md",
+                "detail": "The new '## Third-party effect ports' section has one line each for Flip Horizontal and Flip Vertical, crediting BoltBait's Flip plugin."
+              }
+            ]
+          }
+        ]
+      },
+      "accepted_at": "2026-12-01T01:09:11.196409+00:00",
+      "accepted_verification": {
+        "profile": "smoke",
+        "passed": true,
+        "log": "build/agent-runs/loop-20261130T180420-1698f1/0002-verify-f5a84d/verification.log",
+        "verified_content": "572f5260d31f6841249d71188497c9b5a53486b6836fbe7c1a8c2febc8eec401"
+      }
     },
     {
       "id": "bb-alpha-gray-001",
       "title": "R1+R2: Switch Alpha to Gray and Switch Gray to Alpha",
       "kind": "extension",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "bb-flip-001"
       ],
@@ -45,13 +131,108 @@
         "Alpha to Gray turns a probe image with an alpha ramp into opaque gray values that match the ported formula at sample pixels.",
         "Gray to Alpha with White makes white pixels transparent and black pixels opaque, and Black does the reverse, checked at sample pixels.",
         "Each apply adds exactly one history entry and undo restores the original pixels."
-      ]
+      ],
+      "loop_attempts": 1,
+      "run_id": "20261201T012012-bb-alpha-gray-001-a2a69d",
+      "started": "2026-12-01T01:20:12.486066+00:00",
+      "finished": "2026-12-01T01:22:01.034676+00:00",
+      "last_run": "build/agent-runs/20261201T012012-bb-alpha-gray-001-a2a69d",
+      "lead_note": "Earlier smoke failures were infrastructure (managed Chrome killed automation); gate now uses Electron and this code passes.",
+      "review": {
+        "decision": "accept",
+        "reason": "All four criteria hold. I read the decompiled Alpha2Gray and Gray2Alpha plugins and compared the port line by line. I reran tests/smoke/bb-alpha-gray-001.cjs in the Electron gate and it passed. The supervisor's smoke verification also passed (3/3). The submenu screenshot shows both entries with their icons under Effects > Object. Both effects are reachable through EffectsMenu.CATEGORIES.object and the existing BitmapEffectAction and EffectConfigDialog path. Selection handling uses the existing maskResult path. The change follows the AGENTS.md style: braces on every control-flow body, no new classes or files, and the NOTICE.md lines are present. One minor gap: the worker report still says the probe was not run in Electron and describes a Chrome blocker. That is stale, because the gate now uses Electron, and it does not affect correctness.",
+        "checks": [
+          {
+            "criterion": "Effects > Object lists Switch Alpha to Gray and Switch Gray to Alpha with the plugin controls and defaults, opened by real clicks in tests/smoke/bb-alpha-gray-001.cjs.",
+            "passed": true,
+            "evidence": [
+              {
+                "path": "tests/smoke/bb-alpha-gray-001.cjs",
+                "detail": "openObjectMenu uses page.mouse.click on Effects, then the Object submenu. The entry and OK/Cancel are also clicked with the mouse. The probe asserts the dialog contents: Alpha to Gray has one 'Invert' checkbox, unchecked. Gray to Alpha has one select labelled 'Switch gray to alpha by deleting' with options White and Black, default White."
+              },
+              {
+                "path": "build/review/bb-alpha-gray-001/bb-alpha-gray-001/console.log",
+                "detail": "My rerun passed. The submenu lists 'Drop Shadow | Morphology | Outline | Switch Alpha to Gray | Switch Gray to Alpha'. Both dialog dumps match the plugin's controls and defaults."
+              },
+              {
+                "path": "build/review/bb-alpha-gray-001/bb-alpha-gray-001/01-object-submenu.png",
+                "detail": "Screenshot of the open Object submenu showing both new entries with their icons."
+              },
+              {
+                "path": "reference/decompiled/Alpha2Gray/Alpha2GrayEffect/Alpha2GrayEffectPlugin.cs",
+                "detail": "The plugin has a BooleanProperty defaulting to false, labelled 'Invert'. Gray2Alpha has a list choice, defaulting to option 1 (White), with the label 'Switch gray to alpha by deleting' and options White and Black. The port matches both."
+              },
+              {
+                "path": "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+                "detail": "alphaToGrayEffect and grayToAlphaEffect are added to CATEGORIES.object. assets/lang/en.json has the names 'Switch Alpha to Gray' and 'Switch Gray to Alpha'."
+              }
+            ]
+          },
+          {
+            "criterion": "Alpha to Gray turns a probe image with an alpha ramp into opaque gray values that match the ported formula at sample pixels.",
+            "passed": true,
+            "evidence": [
+              {
+                "path": "js/src/engine/document/effect/BitmapEffectEngine.js",
+                "detail": "BitmapEffectEngine.alphaToGray sets R=G=B=alpha and A=255, and inverts to 255-alpha when Invert is off. This matches Alpha2GrayEffectPlugin.Render, including the plugin's inverted-when-unchecked logic."
+              },
+              {
+                "path": "tests/smoke/bb-alpha-gray-001.cjs",
+                "detail": "The probe uses an 800x600 alpha ramp. It compares every pixel against the expected gray, for the default (255-alpha) and for Invert (alpha). It checks the sample pixels 255,255,255,255 for alpha 0 and 0,0,0,255 for alpha 255, and also checks a selection."
+              },
+              {
+                "path": "build/review/bb-alpha-gray-001/bb-alpha-gray-001/console.log",
+                "detail": "Default full image: wrongInside 0, wrongOutside 0. Selection: wrongInside 0, wrongOutside 0."
+              }
+            ]
+          },
+          {
+            "criterion": "Gray to Alpha with White makes white pixels transparent and black pixels opaque, and Black does the reverse, checked at sample pixels.",
+            "passed": true,
+            "evidence": [
+              {
+                "path": "js/src/engine/document/effect/BitmapEffectEngine.js",
+                "detail": "BitmapEffectEngine.grayToAlpha computes gray = (7471*B + 38470*G + 19595*R) >> 16, the Paint.NET Desaturate intensity. White mode gives black with A = 255-gray. Black mode gives white with A = gray. This matches Gray2AlphaEffectPlugin.Render."
+              },
+              {
+                "path": "tests/smoke/bb-alpha-gray-001.cjs",
+                "detail": "The probe asserts samples. In White mode, white has alpha 0, black is 0,0,0,255, and mid gray gives alpha 127. In Black mode, white is 255,255,255,255, black has alpha 0, and mid gray gives alpha 128. It also compares every pixel against the formula in both modes. The Black choice is set with page.selectOption."
+              },
+              {
+                "path": "build/review/bb-alpha-gray-001/bb-alpha-gray-001/console.log",
+                "detail": "g2a white full image and g2a black full image both report wrongInside 0 and wrongOutside 0. The selection run also reports 0 wrong."
+              }
+            ]
+          },
+          {
+            "criterion": "Each apply adds exactly one history entry and undo restores the original pixels.",
+            "passed": true,
+            "evidence": [
+              {
+                "path": "tests/smoke/bb-alpha-gray-001.cjs",
+                "detail": "confirmDialog measures getUndoStack().length before and after and asserts exactly 1 for every apply: default, Invert, selection, White, Black and selection. After each apply, undo is followed by a compare against the saved original, and redo is checked for both effects. Cancel is asserted to add no history entry and to restore the pixels. Translucent pixels allow a documented premultiplied-alpha round-trip tolerance of 3 levels, with alpha exact and opaque pixels exact."
+              },
+              {
+                "path": "build/review/bb-alpha-gray-001/bb-alpha-gray-001/console.log",
+                "detail": "The probe passed in my rerun, so all history and undo assertions held. The supervisor's smoke verification also passed: build/agent-runs/loop-20261130T205145-598509/0001-verify-bbaf22/verification.log shows PASS bb-alpha-gray-001, 3/3 passed."
+              }
+            ]
+          }
+        ]
+      },
+      "accepted_at": "2026-12-01T03:52:48.644908+00:00",
+      "accepted_verification": {
+        "profile": "smoke",
+        "passed": true,
+        "log": "build/agent-runs/loop-20261130T205145-598509/0001-verify-bbaf22/verification.log",
+        "verified_content": "4020774c838769d0384f957a4c8f478a3c0d44d33b174116d0f2a602f487ee96"
+      }
     },
     {
       "id": "bb-transparency-001",
       "title": "R8: Transparency adjustment",
       "kind": "extension",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "bb-flip-001"
       ],
@@ -68,13 +249,89 @@
         "Adjustments lists Transparency with the plugin slider and checkbox and their defaults, opened by real clicks in tests/smoke/bb-transparency-001.cjs.",
         "Negative amounts lower alpha and positive amounts raise alpha on a semi-transparent probe image, matching the ported formula at sample pixels, and amount 0 leaves pixels unchanged.",
         "Each apply adds exactly one history entry and undo restores the original pixels."
-      ]
+      ],
+      "loop_attempts": 1,
+      "run_id": "20261201T035248-bb-transparency-001-265de4",
+      "started": "2026-12-01T03:52:49.026135+00:00",
+      "finished": "2026-12-01T03:56:54.753319+00:00",
+      "last_run": "build/agent-runs/20261201T035248-bb-transparency-001-265de4",
+      "review": {
+        "decision": "accept",
+        "reason": "All three criteria hold. I read the decompiled TransparencyEffectPlugin.Render and compared the port with it. I reran tests/smoke/bb-transparency-001.cjs in the Electron gate and it passed. The supervisor's smoke verification also passed (4/4, including this probe). The effect is reachable from Adjustments through the existing BitmapEffectAction and EffectConfigDialog path, and the selection is handled by the shared apply path. The port follows the plugin: an Int32 amount from -100 to 100 defaulting to 0, and a boolean defaulting to true. Both formulas and the byte truncation match. With the checkbox off, alpha-0 pixels take the secondary color. The NOTICE.md line and the en.json name are present. The code follows the project style: braces, no new classes or files. Two small gaps do not affect acceptance. The agent/tasks.json diff shows odd timestamps, but the supervisor owns that file. The slider label is the task's \"Transparent to Opaque\" rather than the plugin's padded string, which is what the task asked for.",
+        "checks": [
+          {
+            "criterion": "Adjustments lists Transparency with the plugin slider and checkbox and their defaults, opened by real clicks in tests/smoke/bb-transparency-001.cjs.",
+            "passed": true,
+            "evidence": [
+              {
+                "path": "tests/smoke/bb-transparency-001.cjs",
+                "detail": "Clicks the Adjustments menu and the Transparency entry with page.mouse.click. It asserts the entry text and icon, the dialog title, the slider label 'Transparent to Opaque', min -100, max 100 and value 0, and the checkbox 'Ignore transparent pixels' checked by default. A real click on the checkbox turns it off."
+              },
+              {
+                "path": "reference/decompiled/Transparency/TransparencyEffect/TransparencyEffectPlugin.cs",
+                "detail": "The plugin has Int32Property(Amount1, 0, -100, 100) and BooleanProperty(Amount2, true) with the label 'Ignore transparent pixels'. The port matches these."
+              },
+              {
+                "path": "js/src/interface/panel/header/main/menu/AdjustmentsMenu.js",
+                "detail": "transparencyEffect is added to ADJUSTMENTS. assets/lang/en.json has transparencyEffect.name = Transparency."
+              },
+              {
+                "path": "build/review/bb-transparency-001/bb-transparency-001/console.log",
+                "detail": "My rerun of the probe passed (1/1) and saved the menu and dialog screenshots."
+              }
+            ]
+          },
+          {
+            "criterion": "Negative amounts lower alpha and positive amounts raise alpha on a semi-transparent probe image, matching the ported formula at sample pixels, and amount 0 leaves pixels unchanged.",
+            "passed": true,
+            "evidence": [
+              {
+                "path": "js/src/engine/document/effect/BitmapEffectEngine.js",
+                "detail": "The transparencyEffect transform matches Render. For amount < 0, alpha = A + A*(amount/100). Otherwise alpha = A + (255-A)*amount/100. The result is clamped to 0..255 and floored, as in Clamp2Byte. With Ignore on, alpha-0 pixels are left alone. With Ignore off, they take the secondary color and the same alpha formula, as in the plugin. The secondary color is read through FormRegistry colorsForm."
+              },
+              {
+                "path": "tests/smoke/bb-transparency-001.cjs",
+                "detail": "Uses an 800x600 alpha ramp. It checks every pixel against an independently computed formula for -50, +40 with Ignore on, +40 with Ignore off, and -70 with a selection. It asserts that a sample at (400,10) is lower after -50 and higher after +40. Amount 0 is asserted to leave every pixel unchanged. Alpha is compared exactly, and color channels have a documented premultiplied-canvas tolerance."
+              },
+              {
+                "path": "build/review/bb-transparency-001/bb-transparency-001/console.log",
+                "detail": "The probe passed in my rerun. The supervisor's verification.log shows PASS bb-transparency-001."
+              }
+            ]
+          },
+          {
+            "criterion": "Each apply adds exactly one history entry and undo restores the original pixels.",
+            "passed": true,
+            "evidence": [
+              {
+                "path": "tests/smoke/bb-transparency-001.cjs",
+                "detail": "confirmDialog measures the undo stack length before and after an OK click and asserts exactly 1 for amount 0, -50, +40 with Ignore on, +40 with Ignore off, and the selection apply. Undo is followed by a comparison against the original, and redo is checked for -50. Cancel after a preview adds no history entry and restores the pixels."
+              },
+              {
+                "path": "js/src/engine/document/effect/BitmapEffectEngine.js",
+                "detail": "BitmapEffectEngine.apply goes through the shared path with maskResult for selections. It does not add a separate history path."
+              },
+              {
+                "path": "build/agent-runs/loop-20261130T205145-598509/0003-verify-a26120/verification.log",
+                "detail": "VERIFY smoke: PASS. 4/4 passed, including bb-transparency-001."
+              }
+            ]
+          }
+        ]
+      },
+      "accepted_at": "2026-12-01T03:57:54.740598+00:00",
+      "accepted_verification": {
+        "profile": "smoke",
+        "passed": true,
+        "log": "build/agent-runs/loop-20261130T205145-598509/0003-verify-a26120/verification.log",
+        "verified_content": "20672f6f7be480554bfca745e727e7c0449efcf8eaf415f01cf577254d487de8"
+      }
     },
     {
       "id": "bb-color-balance-001",
       "title": "R4: Color Balance adjustment",
       "kind": "extension",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "bb-flip-001"
       ],
@@ -91,13 +348,89 @@
         "Adjustments lists Color Balance with the plugin five controls and defaults, opened by real clicks in tests/smoke/bb-color-balance-001.cjs.",
         "At the defaults the probe image is unchanged, and moving Cyan-Red toward Red raises the red channel at sample pixels by the amount the ported formula gives.",
         "Each apply adds exactly one history entry and undo restores the original pixels."
-      ]
+      ],
+      "loop_attempts": 1,
+      "run_id": "20261201T035754-bb-color-balance-001-a134c5",
+      "started": "2026-12-01T03:57:55.181627+00:00",
+      "finished": "2026-12-01T04:01:22.948979+00:00",
+      "last_run": "build/agent-runs/20261201T035754-bb-color-balance-001-a134c5",
+      "review": {
+        "decision": "accept",
+        "reason": "All three criteria hold. I read reference/decompiled/ColorBalance/.../ColorBalanceEffectPlugin.cs and compared the port with its Render method. I reran tests/smoke/bb-color-balance-001.cjs and it passed. The supervisor's smoke verification also passed (PASS bb-color-balance-001, 4/4 probes plus startup). The plugin's five Int32 properties run -100..100 with default 0, and the port keeps them. It runs Brightness/Contrast with Amount4 and Amount5 first. The channel shifts then use C# integer halves, which the port reproduces with Math.trunc. Clamping and unchanged alpha also match. The effect is reachable from the UI through AdjustmentsMenu.ADJUSTMENTS and the generic effect dialog, and it uses the shared apply path for the selection mask. The existing Brightness/Contrast adjustment now calls the extracted static helper with the same math. The code follows the AGENTS.md style. NOTICE.md and en.json are updated, and no new files were added under js/src. Two small points do not block acceptance. The fifth slider is labelled \"Contrast\" because the plugin leaves it blank, and the fourth keeps the plugin's \"Brightness / Contrast\". The Color Balance pixel math is checked independently in the probe, but its Brightness/Contrast step reuses the same formula as production.",
+        "checks": [
+          {
+            "criterion": "Adjustments lists Color Balance with the plugin five controls and defaults, opened by real clicks in tests/smoke/bb-color-balance-001.cjs.",
+            "passed": true,
+            "evidence": [
+              {
+                "path": "tests/smoke/bb-color-balance-001.cjs",
+                "detail": "Opens the Adjustments menu and the Color Balance entry with page.mouse.click. It asserts the entry text, the icon (color_balance_effect.png loads), and a dialog with 5 rows. Each row is checked for min -100, max 100, value 0 and number input 0."
+              },
+              {
+                "path": "build/review/bb-color-balance-001/bb-color-balance-001/console.log",
+                "detail": "My rerun passed. The menu lists '... Brightness / Contrast | Color Balance | Curves ...'. The dialog dump shows 5 rows (Cyan - Red, Magenta - Green, Yellow - Blue, Brightness / Contrast, Contrast), all -100..100 with default 0."
+              },
+              {
+                "path": "reference/decompiled/ColorBalance/ColorBalanceEffect/ColorBalanceEffectPlugin.cs",
+                "detail": "OnCreatePropertyCollection defines Amount1..Amount5 as Int32Property(0, -100, 100). This matches the port."
+              },
+              {
+                "path": "js/src/interface/panel/header/main/menu/AdjustmentsMenu.js",
+                "detail": "colorBalanceEffect is added to ADJUSTMENTS after brightnessAndContrastAdjustment. assets/lang/en.json has colorBalanceEffect.name = 'Color Balance'."
+              },
+              {
+                "path": "build/review/bb-color-balance-001/bb-color-balance-001/01-adjustments-menu.png",
+                "detail": "Screenshot of the Adjustments menu from my rerun."
+              }
+            ]
+          },
+          {
+            "criterion": "At the defaults the probe image is unchanged, and moving Cyan-Red toward Red raises the red channel at sample pixels by the amount the ported formula gives.",
+            "passed": true,
+            "evidence": [
+              {
+                "path": "js/src/engine/document/effect/BitmapEffectEngine.js",
+                "detail": "colorBalanceEffect runs brightnessAndContrast, then clamps and rounds. It then computes red = r + cyanRed - trunc(magentaGreen/2) - trunc(yellowBlue/2), and green and blue likewise. This is the same as Render in the decompiled plugin. At zero brightness and contrast the helper adds 0 (multiply = divide = 1), so the defaults leave pixels unchanged."
+              },
+              {
+                "path": "tests/smoke/bb-color-balance-001.cjs",
+                "detail": "The defaults are applied through the dialog and every pixel is compared to the original with tolerance 0. Cyan-Red +40 is compared on every pixel against a formula written in the probe. A sample is asserted: red +40, green -20, blue -20. The odd values -31/25/-15 cover the truncation."
+              },
+              {
+                "path": "build/review/bb-color-balance-001/bb-color-balance-001/console.log",
+                "detail": "Cyan-Red +40 full image: wrongInside 0, wrongOutside 0. Sample (313,352) went from 100,150,139 to 140,130,119. Colors -31/25/-15 full image: 0 wrong."
+              }
+            ]
+          },
+          {
+            "criterion": "Each apply adds exactly one history entry and undo restores the original pixels.",
+            "passed": true,
+            "evidence": [
+              {
+                "path": "tests/smoke/bb-color-balance-001.cjs",
+                "detail": "confirmDialog measures the undo-stack length before and after an OK click and asserts exactly 1. It does this for the defaults, Cyan-Red +40, three sliders, brightness/contrast, and the selection apply. Each is followed by an undo and a compare against the original with tolerance 0. Redo is checked for Cyan-Red +40. Cancel after a preview adds no history entry and restores the pixels. A selection apply changes nothing outside the rectangle."
+              },
+              {
+                "path": "build/agent-runs/loop-20261130T205145-598509/0005-verify-73b009/verification.log",
+                "detail": "VERIFY smoke: PASS. PASS bb-color-balance-001 appears among the passing probes."
+              }
+            ]
+          }
+        ]
+      },
+      "accepted_at": "2026-12-01T04:02:32.682222+00:00",
+      "accepted_verification": {
+        "profile": "smoke",
+        "passed": true,
+        "log": "build/agent-runs/loop-20261130T205145-598509/0005-verify-73b009/verification.log",
+        "verified_content": "41057710f629d9d4e8894845156364c3ee7ea27839dc5f350b764cc75cc3dd19"
+      }
     },
     {
       "id": "bb-bw-plus-001",
       "title": "R3: Black and White+ adjustment",
       "kind": "extension",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "bb-flip-001"
       ],
@@ -115,13 +448,103 @@
         "For a probe pixel of known RGB, each method yields the gray value the ported formula gives, with the result asserted per method.",
         "The existing Black and White adjustment still produces the same pixels as before.",
         "Each apply adds exactly one history entry and undo restores the original pixels."
-      ]
+      ],
+      "loop_attempts": 1,
+      "run_id": "20261201T040232-bb-bw-plus-001-bcfc17",
+      "started": "2026-12-01T04:02:33.204566+00:00",
+      "finished": "2026-12-01T04:06:15.266964+00:00",
+      "last_run": "build/agent-runs/20261201T040232-bb-bw-plus-001-bcfc17",
+      "review": {
+        "decision": "accept",
+        "reason": "All four criteria hold. I read the decompiled BandWPlusEffectPlugin.cs and compared the port with it, and I reran the worker probe, which passed (build/review/bb-bw-plus-001). The supervisor's smoke gate also passed, 6/6 including bb-bw-plus-001. The plugin runs Paint.NET Brightness / Contrast (defaults -10 and 10) first. Pixels that are not already gray then go through the chosen method. The port does the same, with float32 emulation for the Paint.NET and Luminosity weights, and it keeps alpha. The change is reachable from the UI: Adjustments menu, then the generic effect dialog, then BitmapEffectEngine.apply, which handles the selection mask. The code follows the repo style: braces everywhere, no new classes or files, and NOTICE.md and en.json are updated. Two minor points do not block acceptance. The plugin leaves the method list and the contrast slider unlabelled, so the contrast slider is labelled \"Contrast\", as Color Balance does. Brightness / Contrast uses the repo's existing float port, so the probe allows a difference of 1 on the default and non-zero brightness/contrast cases.",
+        "checks": [
+          {
+            "criterion": "Adjustments lists Black and White+ with the six methods and the brightness and contrast defaults, opened by real clicks in tests/smoke/bb-bw-plus-001.cjs.",
+            "passed": true,
+            "evidence": [
+              {
+                "path": "tests/smoke/bb-bw-plus-001.cjs",
+                "detail": "Opens the Adjustments menu and the entry with page.mouse.click. It asserts the entry text and icon, that the entry sits right after Black and White, and the dialog contents. The dialog has six method options with the plugin labels (Paint.NET Method through Minimum Method) and default paintNet. It has two sliders running -100..100 with defaults -10 and 10."
+              },
+              {
+                "path": "build/review/bb-bw-plus-001/bb-bw-plus-001/console.log",
+                "detail": "My rerun passed. The menu reads 'Auto-Level | Black and White | Black and White+ | Brightness / Contrast | ...'. The dialog dump shows the six options, the Paint.NET default, Brightness / Contrast at -10 and Contrast at 10."
+              },
+              {
+                "path": "build/review/bb-bw-plus-001/bb-bw-plus-001/01-adjustments-menu.png",
+                "detail": "Screenshot of the Adjustments menu from my rerun."
+              },
+              {
+                "path": "reference/decompiled/BandWPlus/BandWPlusEffect/BandWPlusEffectPlugin.cs",
+                "detail": "The plugin has a list choice defaulting to option 1 and two Int32Property(-100..100) with defaults -10 and 10. The labels 'Paint.NET Method' ... 'Minimum Method' and 'Brightness / Contrast' match the port."
+              },
+              {
+                "path": "js/src/interface/panel/header/main/menu/AdjustmentsMenu.js",
+                "detail": "blackAndWhitePlusEffect is listed right after desaturateEffect."
+              }
+            ]
+          },
+          {
+            "criterion": "For a probe pixel of known RGB, each method yields the gray value the ported formula gives, with the result asserted per method.",
+            "passed": true,
+            "evidence": [
+              {
+                "path": "js/src/engine/document/effect/BitmapEffectEngine.js",
+                "detail": "blackAndWhitePlus matches Render in the decompiled plugin. Brightness / Contrast runs first. Pixels with R, G and B not all equal become gray: float32 0.299/0.587/0.114 truncated for Paint.NET, 0.2126/0.7152/0.0722 for Luminosity, trunc((R+G+B)/3) for Average, trunc((max+min)/2) for Lightness, and max or min for Maximum and Minimum. Alpha is kept."
+              },
+              {
+                "path": "tests/smoke/bb-bw-plus-001.cjs",
+                "detail": "Hard-coded gray values for the known pixels (200,100,50), (255,0,0), (255,255,255) and (128,128,128) are asserted per method at brightness 0 and contrast 0. The whole 800x600 image is also compared exactly against a formula written inside the probe."
+              },
+              {
+                "path": "build/review/bb-bw-plus-001/bb-bw-plus-001/console.log",
+                "detail": "paintNet 124,76,255,128; luminosity 117,54,255,128; average 116,85,255,128; lightness 125,127,255,128; maximum 200,255,255,128; minimum 50,0,255,128. I checked the first column by hand: 0.299*200+0.587*100+0.114*50 = 124.2, which gives 124. The defaults full-image run and the selection run report 0 wrong pixels."
+              }
+            ]
+          },
+          {
+            "criterion": "The existing Black and White adjustment still produces the same pixels as before.",
+            "passed": true,
+            "evidence": [
+              {
+                "path": "js/src/engine/document/effect/BitmapEffectEngine.js",
+                "detail": "desaturateEffect is untouched; it still computes Math.round(0.299R + 0.587G + 0.114B). The only refactor is moving the brightnessAndContrastAdjustment math into a static helper with identical math."
+              },
+              {
+                "path": "tests/smoke/bb-bw-plus-001.cjs",
+                "detail": "Step 6 clicks the real Black and White entry and asserts exactly one history entry. It compares every pixel to round(0.299R+0.587G+0.114B) with tolerance 0, then undoes and compares to the original."
+              }
+            ]
+          },
+          {
+            "criterion": "Each apply adds exactly one history entry and undo restores the original pixels.",
+            "passed": true,
+            "evidence": [
+              {
+                "path": "tests/smoke/bb-bw-plus-001.cjs",
+                "detail": "confirmDialog measures the undo-stack length around the OK click and asserts exactly 1. It does this for all six methods, the defaults, Lightness at 25 / -30, and the selection apply. Each is followed by undo and a compare against the original with tolerance 0. Cancel after a preview adds no entry and restores the pixels. A selection apply leaves pixels outside the rectangle unchanged."
+              },
+              {
+                "path": "build/agent-runs/loop-20261130T205145-598509/0007-verify-dc16e0/verification.log",
+                "detail": "VERIFY smoke: PASS. 6/6 passed, including bb-bw-plus-001. My own rerun of the probe also passed."
+              }
+            ]
+          }
+        ]
+      },
+      "accepted_at": "2026-12-01T04:07:41.785694+00:00",
+      "accepted_verification": {
+        "profile": "smoke",
+        "passed": true,
+        "log": "build/agent-runs/loop-20261130T205145-598509/0007-verify-dc16e0/verification.log",
+        "verified_content": "98e3bfd01a6583513a972fe22d0f4f4c8912feb467172c3b073705411bc250d3"
+      }
     },
     {
       "id": "bb-grid-001",
       "title": "R17: Grid / Checkerboard render effect",
       "kind": "extension",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "bb-flip-001"
       ],
@@ -140,7 +563,109 @@
         "Checkerboard mode alternates the primary color and the secondary color or the source in 10 px cells, checked at sample pixels.",
         "Each apply adds exactly one history entry and undo restores the original pixels."
       ],
-      "stop_after_review": true
+      "stop_after_review": true,
+      "loop_attempts": 1,
+      "run_id": "20261201T040741-bb-grid-001-ff0c60",
+      "started": "2026-12-01T04:07:42.396141+00:00",
+      "finished": "2026-12-01T04:12:49.585069+00:00",
+      "last_run": "build/agent-runs/20261201T040741-bb-grid-001-ff0c60",
+      "review": {
+        "decision": "accept",
+        "reason": "All four criteria hold. I read the decompiled GridCheckerboardEffectPlugin.cs and compared the port with its Render method. I reran tests/smoke/bb-grid-001.cjs through smoke.cjs and it passed (build/review/bb-grid-001), and the supervisor's smoke verification passed too. The controls match the plugin: a mode list (Draw a Grid / Draw a Checker board), Size 1..1000 (default 10), Line width 1..100 (default 1), a primary color, a secondary choice (source canvas / custom color) and a secondary color. Line width is read-only for the checkerboard and the secondary color is read-only for the source canvas, as in the plugin's ReadOnlyBoundToValueRule. The grid math matches the plugin: a pixel is a line when (x-k)%size==0 or (y-k)%size==0 for some k < lineWidth. The port precomputes per-column and per-row flags, which gives the same result. The checkerboard math matches too: both-even cells and both-odd cells are primary. Other pixels get the custom color or keep the source. The effect is reachable from the UI through EffectsMenu.CATEGORIES.render, the generic BitmapEffectAction and EffectConfigDialog, and BitmapEffectEngine.apply, which handles the selection mask. Palette defaults are read from FormRegistry colorsForm at dialog open, and the probe saw #ff0000 / #0000ff. The NOTICE.md line and the en.json name are present. The code follows the project style: braces everywhere, no new classes or files. Four small points do not block acceptance. (1) The EffectConfigDialog.js change is outside the listed production_files, but it is needed for the read-only requirement and only acts on controls that set readOnlyUnless. (2) Colors are always written with alpha 255, because the built-in color input is opaque. The report says this. (3) The disabled slider and swatch have no extra styling. The report says this too. (4) The custom color is set by dispatching an input event rather than through the native picker, which cannot be clicked.",
+        "checks": [
+          {
+            "criterion": "Effects > Render lists Grid / Checkerboard with the plugin controls, opened by real clicks in tests/smoke/bb-grid-001.cjs.",
+            "passed": true,
+            "evidence": [
+              {
+                "path": "tests/smoke/bb-grid-001.cjs",
+                "detail": "openRenderMenu and openDialog click Effects, the Render submenu and the entry with page.mouse.click. The probe asserts the entry text and the icon, the dialog title, the plugin labels, Size 1..1000 (10), Line width 1..100 (1) and the palette color defaults. It also asserts Line width is disabled for the checkerboard and the custom secondary color is disabled for the source canvas, and that both re-enable."
+              },
+              {
+                "path": "build/review/bb-grid-001/bb-grid-001/console.log",
+                "detail": "My rerun printed PASS bb-grid-001. It contains the Render submenu listing and the dialog dump."
+              },
+              {
+                "path": "build/review/bb-grid-001/bb-grid-001/02-dialog-grid-defaults.png",
+                "detail": "Screenshot of the dialog opened by clicks, from my rerun."
+              },
+              {
+                "path": "js/src/engine/document/effect/BitmapEffectEngine.js",
+                "detail": "gridCheckerboardEffect defines the controls in the plugin order, with readOnlyUnless on Line width and the secondary color. The plugin's GridCheckerboardEffectPlugin.cs has the same controls, defaults, ranges and display names."
+              },
+              {
+                "path": "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+                "detail": "gridCheckerboardEffect is listed in CATEGORIES.render."
+              }
+            ]
+          },
+          {
+            "criterion": "Grid mode at size 10 and width 1 draws primary-colored lines on the 10 px lattice and keeps the source pixels between lines, checked at sample pixels.",
+            "passed": true,
+            "evidence": [
+              {
+                "path": "tests/smoke/bb-grid-001.cjs",
+                "detail": "Step 3 applies the grid at the defaults. Sample line pixels (0,5), (10,5), (20,33), (5,0), (7,10) and (30,30) are asserted to be 255,0,0,255. Sample pixels between lines, (5,5), (11,11), (19,19), (1,1) and (9,15), are asserted to equal the original. Every pixel is also compared against the plugin's loops written inside the probe. A second case, size 37 with width 45 and custom colors, covers a width larger than the first cell."
+              },
+              {
+                "path": "js/src/engine/document/effect/BitmapEffectEngine.js",
+                "detail": "BitmapEffectEngine.gridCheckerboard marks columns and rows where (position - k) % size === 0 for k < lineWidth. This matches the plugin's per-pixel loop. Non-line pixels are left as the source when the secondary choice is source canvas."
+              },
+              {
+                "path": "build/review/bb-grid-001/bb-grid-001/03-grid-defaults.png",
+                "detail": "Screenshot of the applied grid."
+              }
+            ]
+          },
+          {
+            "criterion": "Checkerboard mode alternates the primary color and the secondary color or the source in 10 px cells, checked at sample pixels.",
+            "passed": true,
+            "evidence": [
+              {
+                "path": "tests/smoke/bb-grid-001.cjs",
+                "detail": "Step 5 applies a checkerboard of size 10 with the source canvas as secondary. Primary cells (0,0), (9,9), (10,10) and (25,25) are asserted. Source cells (10,0), (0,10), (19,5) and (5,19) are asserted to equal the original. Step 6 applies size 16 with a custom secondary color inside a rectangular selection, and a full-image compare shows no wrong pixels inside or outside the selection."
+              },
+              {
+                "path": "js/src/engine/document/effect/BitmapEffectEngine.js",
+                "detail": "isPrimary = (floor(x/size) even) === (floor(y/size) even). In the plugin, both-even gives true after the double flip and both-odd stays true, so this is the same rule. Other pixels get the custom color or keep the source."
+              },
+              {
+                "path": "build/review/bb-grid-001/bb-grid-001/06-checkerboard-source.png",
+                "detail": "Screenshot of the checkerboard with the source canvas as secondary."
+              },
+              {
+                "path": "build/review/bb-grid-001/bb-grid-001/07-checkerboard-selection.png",
+                "detail": "Screenshot of the checkerboard inside a selection."
+              }
+            ]
+          },
+          {
+            "criterion": "Each apply adds exactly one history entry and undo restores the original pixels.",
+            "passed": true,
+            "evidence": [
+              {
+                "path": "tests/smoke/bb-grid-001.cjs",
+                "detail": "confirmDialog measures the undo stack length around the OK click. The probe asserts exactly 1 for the default grid, the custom grid, the checkerboard and the selection checkerboard. After each apply it undoes and compares every pixel to the original, with no wrong pixels. It also checks redo for the grid. Cancel is asserted to add no history entry and to restore the pixels."
+              },
+              {
+                "path": "build/review/bb-grid-001/bb-grid-001/console.log",
+                "detail": "PASS in my rerun, so every history and undo assertion held."
+              },
+              {
+                "path": "js/src/engine/document/effect/BitmapEffectEngine.js",
+                "detail": "The effect goes through the shared apply path, so the existing BitmapEffectAction and BitmapHistoryMemento give one entry per apply, and maskResult restores pixels outside the selection."
+              }
+            ]
+          }
+        ]
+      },
+      "accepted_at": "2026-12-01T04:14:26.358296+00:00",
+      "accepted_verification": {
+        "profile": "smoke",
+        "passed": true,
+        "log": "build/agent-runs/loop-20261130T205145-598509/0009-verify-627331/verification.log",
+        "verified_content": "3e63a31c256238336157ed667843c1049af71e7ce742ec92c8c6aa9c640e2b7b"
+      }
     }
   ]
 }

@@ -19,3 +19,17 @@ paint.js includes third-party fonts whose bundled selection may change between r
 family is stored in its own directory under [`assets/font/`](assets/font/) together with its
 applicable `LICENSE.txt`. Those colocated license files are the authoritative copyright and license
 notices for the fonts distributed with a particular release.
+
+## Third-party effect ports
+
+These effects are ports of freeware Paint.NET plugins. The controls, defaults, ranges and pixel math
+follow the original plugin; the code is rewritten in the paint.js project style.
+
+- Flip Horizontal: after BoltBait's Flip Horizontal effect (Flip plugin by BoltBait).
+- Flip Vertical: after BoltBait's Flip Vertical effect (Flip plugin by BoltBait).
+- Switch Alpha to Gray: after BoltBait's Alpha to Gray effect (Alpha2Gray plugin by BoltBait).
+- Switch Gray to Alpha: after BoltBait's Switch Gray to Alpha effect (Gray2Alpha plugin by BoltBait).
+- Transparency: after BoltBait's Transparency adjustment (Transparency plugin by BoltBait).
+- Color Balance: after BoltBait's Color Balance adjustment (ColorBalance plugin by BoltBait).
+- Black and White+: after BoltBait's Black and White+ adjustment (BandWPlus plugin by BoltBait).
+- Grid / Checkerboard: after BoltBait's Grid / Checkerboard effect (GridCheckerboard plugin by BoltBait).

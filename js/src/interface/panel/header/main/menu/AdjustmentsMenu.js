@@ -17,7 +17,9 @@ class AdjustmentsMenu extends DropMenuItem {
     static ADJUSTMENTS = [
         "autoLevel",
         "desaturateEffect",
+        "blackAndWhitePlusEffect",
         "brightnessAndContrastAdjustment",
+        "colorBalanceEffect",
         "curvesEffect",
         "exposureEffect",
         "highlightsAndShadowsEffect",
@@ -27,7 +29,8 @@ class AdjustmentsMenu extends DropMenuItem {
         "levelsEffect",
         "posterizeAdjustment",
         "sepiaEffect",
-        "temperatureAndTintEffect"
+        "temperatureAndTintEffect",
+        "transparencyEffect"
     ];
 
     constructor() {

@@ -114,11 +114,31 @@ class EffectConfigDialog {
                     setters.set(key, setter);
                 }
             } else {
+                // Controls with readOnlyUnless are disabled unless another
+                // control has the given value; refresh them on every change.
+                const readOnlyItems = [];
+                const refreshReadOnly = () => {
+                    for (const {control, element} of readOnlyItems) {
+                        const readOnly = values[control.readOnlyUnless.key] !== control.readOnlyUnless.value;
+                        element.classList.toggle("effect-config-readonly", readOnly);
+                        for (const input of element.querySelectorAll("input, select, button")) {
+                            input.disabled = readOnly;
+                        }
+                    }
+                };
+                const notifyAndRefresh = immediate => {
+                    refreshReadOnly();
+                    notify(immediate);
+                };
                 for (const control of options.controls) {
-                    const item = this.createGenericControl(control, values, notify);
+                    const item = this.createGenericControl(control, values, notifyAndRefresh);
                     content.appendChild(item.element);
                     setters.set(control.key, item.setValue);
+                    if (control.readOnlyUnless) {
+                        readOnlyItems.push({control, element: item.element});
+                    }
                 }
+                refreshReadOnly();
             }
 
             const {element: footer, cancel} = this.createFooter(specialized, enabled => {

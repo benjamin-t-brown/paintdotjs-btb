@@ -31,6 +31,9 @@
         "false": "Overwrite",
         "true": "Normal Blending"
     },
+    "alphaToGrayEffect": {
+        "name": "Switch Alpha to Gray"
+    },
     "anchorEdge": {
         "bottom": "Bottom",
         "bottomLeft": "Bottom Left",
@@ -101,6 +104,9 @@
         "opacityLabel": {
             "text": "Opacity"
         }
+    },
+    "blackAndWhitePlusEffect": {
+        "name": "Black and White+"
     },
     "blockArrowShape": {
         "name": "Arrow"
@@ -284,6 +290,9 @@
             "usageLabel": "To change the color that the clouds are drawn in, you can set the primary and secondary colors in the Colors window."
         },
         "name": "Clouds"
+    },
+    "colorBalanceEffect": {
+        "name": "Color Balance"
     },
     "colorDisplayWidget": {
         "swapIconBox": {
@@ -1011,10 +1020,16 @@
     "flipDocumentVerticalAction": {
         "name": "Flip Vertical (all)"
     },
+    "flipHorizontalEffect": {
+        "name": "Flip Horizontal"
+    },
     "flipLayerHorizontalAction": {
         "name": "Flip Horizontal"
     },
     "flipLayerVerticalAction": {
+        "name": "Flip Vertical"
+    },
+    "flipVerticalEffect": {
         "name": "Flip Vertical"
     },
     "floodFillToolBase": {
@@ -1205,6 +1220,12 @@
         "radial": "Radial",
         "spiral": "Spiral (Clockwise)",
         "spiralCounterClockwise": "Spiral (Counter Clockwise)"
+    },
+    "grayToAlphaEffect": {
+        "name": "Switch Gray to Alpha"
+    },
+    "gridCheckerboardEffect": {
+        "name": "Grid / Checkerboard"
     },
     "hatchStyle": {
         "backwardDiagonal": "Backward Diagonal",
@@ -3781,6 +3802,9 @@
                 "historyMementoName": "Change Tolerance alpha mode"
             }
         }
+    },
+    "transparencyEffect": {
+        "name": "Transparency"
     },
     "trapezoidShape": {
         "name": "Trapezoid"
