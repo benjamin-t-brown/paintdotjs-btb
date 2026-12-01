@@ -691,6 +691,1025 @@
         "The smoke gate passes; the report distinguishes served web mode, isolated packaged Electron verification and a real-browser check, and records any combination that the browser or operating system does not deliver to the page for a separate product decision."
       ],
       "stop_after_review": true
+    },
+    {
+      "id": "bb-temperature-001",
+      "title": "R7: Temperature/Tint (Adjustments)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R7",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/Temperature/TemperatureEffect/TemperatureEffectPlugin.cs for property defaults, ranges and the render path. Compare the Kelvin and tint curves and optional checkbox against temperatureAndTintEffect. Extend the existing built-in under its current action ID, preserving shortcut overrides and producing a single Temperature/Tint menu entry. Use the prepared assets/icons/bb_temperature_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-temperature-001.cjs, retaining screenshots and measured outputs under build/bb-temperature-001/. Report the production call path and limitations in docs/scratch/bb-temperature-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/AdjustmentsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js"
+      ],
+      "acceptance": [
+        "Adjustments exposes Temperature/Tint with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "A gray and a saturated patch match source-derived warm, neutral and cool cases, with the two tint directions and the checkbox covered.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-hue-saturation-plus-001",
+      "title": "R6: Hue/Saturation+ (Adjustments)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-temperature-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R6",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/HueSatPlus/HueSatPlusEffect/HueSatPlusEffectPlugin.cs for property defaults, ranges and the render path. Implement the Plus variant alongside Hue/Saturation. Trace the color-band selection, hue wrap, the mapping of saturation and lightness, and the range transition in the plugin. Use the prepared assets/icons/bb_hue_saturation_plus_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-hue-saturation-plus-001.cjs, retaining screenshots and measured outputs under build/bb-hue-saturation-plus-001/. Report the production call path and limitations in docs/scratch/bb-hue-saturation-plus-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/AdjustmentsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js"
+      ],
+      "acceptance": [
+        "Adjustments exposes Hue/Saturation+ with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "A multicolor fixture checks colored patches inside and outside the selected hue band, hue wrap, and alpha preservation.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-combined-adjustments-001",
+      "title": "R5: Combined Adjustments (Adjustments)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-hue-saturation-plus-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R5",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/CombinedAdjustments/CombinedAdjustmentsEffect/CombinedAdjustmentsEffectPlugin.cs for property defaults, ranges and the render path. Port the stage order and modes, including Color, Sepia and the six monochrome methods. Reuse an existing helper only when its rounding agrees with the reference stage. Use the prepared assets/icons/bb_combined_adjustments_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-combined-adjustments-001.cjs, retaining screenshots and measured outputs under build/bb-combined-adjustments-001/. Report the production call path and limitations in docs/scratch/bb-combined-adjustments-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/AdjustmentsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js"
+      ],
+      "acceptance": [
+        "Adjustments exposes Combined Adjustments with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "Probe Color and a monochrome or Sepia mode using several non-neutral controls and source-derived pixel values. Check that swapping stage order would fail the fixture.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-vignette-plus-001",
+      "title": "R32: Vignette+ (Effects > Photo)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R32",
+      "scope": "Difficulty: routine. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/VignettePlus/VignettePlusEffect/VignettePlusEffectPlugin.cs for property defaults, ranges and the render path. Keep the existing Vignette action and add the Plus variant. Port the point, shape, falloff and alpha or color behavior that the source exposes. Use the prepared assets/icons/bb_vignette_plus_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-vignette-plus-001.cjs, retaining screenshots and measured outputs under build/bb-vignette-plus-001/. Report the production call path and limitations in docs/scratch/bb-vignette-plus-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js"
+      ],
+      "acceptance": [
+        "Effects > Photo exposes Vignette+ with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "An offset center and non-square selection produce the expected center and edge samples against a fixed fixture.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-remove-dust-001",
+      "title": "R29: Remove Dust (Effects > Photo)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-vignette-plus-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R29",
+      "scope": "Difficulty: routine. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/RemoveDust/RemoveDustEffect/RemoveDustEffectPlugin.cs for property defaults, ranges and the render path. Follow the source threshold, neighboring pixel scan and Black/White polarity, including boundary handling. Use the prepared assets/icons/bb_remove_dust_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-remove-dust-001.cjs, retaining screenshots and measured outputs under build/bb-remove-dust-001/. Report the production call path and limitations in docs/scratch/bb-remove-dust-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md"
+      ],
+      "acceptance": [
+        "Effects > Photo exposes Remove Dust with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "A fixture with light and dark isolated specks, edges and a larger feature demonstrates the expected removal and preservation in both modes.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-polygon-stars-001",
+      "title": "R19: Polygon / Stars (Effects > Render)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R19",
+      "scope": "Difficulty: routine. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/Polygon/PolygonEffect/PolygonEffectPlugin.cs for property defaults, ranges and the render path. Port the reference point generation and rendering controls. Use the existing canvas drawing conventions for fill and stroke and preserve the selection coordinate space. Use the prepared assets/icons/bb_polygon_stars_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-polygon-stars-001.cjs, retaining screenshots and measured outputs under build/bb-polygon-stars-001/. Report the production call path and limitations in docs/scratch/bb-polygon-stars-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js"
+      ],
+      "acceptance": [
+        "Effects > Render exposes Polygon / Stars with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "On a known-size surface, a polygon and a star have the expected vertex count, fill and orientation, including an offset selection.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-dimensions-001",
+      "title": "R16: Dimensions (Effects > Render)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-polygon-stars-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R16",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/Dimensions/DimensionsEffect/DimensionsEffectPlugin.cs for property defaults, ranges and the render path. Port endpoints, line and measurement label construction using the reference controls. Keep coordinate conversions explicit and use native paint.js preview controls. Use the prepared assets/icons/bb_dimensions_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-dimensions-001.cjs, retaining screenshots and measured outputs under build/bb-dimensions-001/. Report the production call path and limitations in docs/scratch/bb-dimensions-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js"
+      ],
+      "acceptance": [
+        "Effects > Render exposes Dimensions with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "Known endpoints show the expected distance label and geometry at normal and offset selections, including reversed or coincident endpoints where the source defines them.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-flames-001",
+      "title": "R14: Flames (Effects > Render)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-dimensions-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R14",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/Burninate/BurninateEffect/BurninateEffectPlugin.cs for property defaults, ranges and the render path. Port source flame generation and compositing in the reference stage order. Provide deterministic fixtures for any randomized phase while retaining the UI behavior for randomness. Use the prepared assets/icons/bb_flames_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-flames-001.cjs, retaining screenshots and measured outputs under build/bb-flames-001/. Report the production call path and limitations in docs/scratch/bb-flames-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js"
+      ],
+      "acceptance": [
+        "Effects > Render exposes Flames with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "A fixed input and seed cover repeatable generated output, visible changes for two parameter sets, and compositing over transparent pixels.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-dream-001",
+      "title": "R20: Dream (Effects > Artistic)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R20",
+      "scope": "Difficulty: routine. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/Dream/DreamEffect/DreamEffectPlugin.cs for property defaults, ranges and the render path. Port the reference neighborhood and blend stages with the same control mapping. Check edge treatment and premultiplied alpha behavior. Use the prepared assets/icons/bb_dream_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-dream-001.cjs, retaining screenshots and measured outputs under build/bb-dream-001/. Report the production call path and limitations in docs/scratch/bb-dream-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md"
+      ],
+      "acceptance": [
+        "Effects > Artistic exposes Dream with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "A color and alpha edge fixture checks default output and a non-default control against explicit source-derived interior and boundary samples.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-oil-painting-plus-001",
+      "title": "R21: Oil Painting+ (Effects > Artistic)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-dream-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R21",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/OilPaintingPlus/OilPaintingPlusEffect/OilPaintingPlusEffectPlugin.cs for property defaults, ranges and the render path. Keep Oil Painting alongside the Plus variant. Match the reference neighborhood, intensity bucket selection, tie breaking and the effect's additional controls. Use the prepared assets/icons/bb_oil_painting_plus_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-oil-painting-plus-001.cjs, retaining screenshots and measured outputs under build/bb-oil-painting-plus-001/. Report the production call path and limitations in docs/scratch/bb-oil-painting-plus-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md"
+      ],
+      "acceptance": [
+        "Effects > Artistic exposes Oil Painting+ with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "A tiny multicolor fixture tests bucket selection and tie behavior, plus a second radius and clipped border.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-pastel-001",
+      "title": "R22: Pastel (Effects > Artistic)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-oil-painting-plus-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R22",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/Pastel/PastelEffect/PastelEffectPlugin.cs for property defaults, ranges and the render path. Port the source's neighborhood and blending stages in order. Reuse existing image helpers where their numeric behavior matches. Use the prepared assets/icons/bb_pastel_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-pastel-001.cjs, retaining screenshots and measured outputs under build/bb-pastel-001/. Report the production call path and limitations in docs/scratch/bb-pastel-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md"
+      ],
+      "acceptance": [
+        "Effects > Artistic exposes Pastel with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "A fixed high-contrast color fixture produces expected interior and edge pixels for the defaults and a non-default setting.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-gaussian-blur-plus-001",
+      "title": "R24: Gaussian Blur+ (Effects > Blurs)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R24",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/GaussianBlurPlus/GaussianBlurPlusEffect/GaussianBlurPlusEffectPlugin.cs for property defaults, ranges and the render path. Reuse the existing blur kernel only where numerically equivalent. Implement the plugin's per-channel options and trace selection and alpha edge treatment. Use the prepared assets/icons/bb_gaussian_blur_plus_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-gaussian-blur-plus-001.cjs, retaining screenshots and measured outputs under build/bb-gaussian-blur-plus-001/. Report the production call path and limitations in docs/scratch/bb-gaussian-blur-plus-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md"
+      ],
+      "acceptance": [
+        "Effects > Blurs exposes Gaussian Blur+ with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "A color impulse and alpha ramp show that enabled channels blur, disabled channels retain their values, and borders match the source-derived fixture.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-floyd-steinberg-001",
+      "title": "R23: Floyd-Steinberg Dithering (Effects > Stylize)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R23",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/FloydSteinbergDithering/FloydSteinbergDitheringEffect/FloydSteinbergDitheringEffectPlugin.cs for property defaults, ranges and the render path. Implement scan-order error diffusion with source palettes, custom palette behavior and selectable diffusion methods. Keep ordered dithering as its own effect. Use the prepared assets/icons/bb_floyd_steinberg_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-floyd-steinberg-001.cjs, retaining screenshots and measured outputs under build/bb-floyd-steinberg-001/. Report the production call path and limitations in docs/scratch/bb-floyd-steinberg-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js"
+      ],
+      "acceptance": [
+        "Effects > Stylize exposes Floyd-Steinberg Dithering with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "A known grayscale ramp and a two-row color fixture establish palette mapping and error propagation for the standard and custom methods.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-landscape-001",
+      "title": "R25: Landscape (Effects > Photo)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-remove-dust-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R25",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/Landscape/LandscapeEffect/LandscapeEffectPlugin.cs for property defaults, ranges and the render path. Trace the Photo Landscape stage order and its Sharpen Landscape option. Reuse matching photo helpers and keep the plugin's alpha handling. Use the prepared assets/icons/bb_landscape_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-landscape-001.cjs, retaining screenshots and measured outputs under build/bb-landscape-001/. Report the production call path and limitations in docs/scratch/bb-landscape-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md"
+      ],
+      "acceptance": [
+        "Effects > Photo exposes Landscape with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "A fixture with foliage-like gradients and hard edges checks the default pipeline and compares sharpen enabled and disabled.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-photo-adjustments-001",
+      "title": "R26: Combined Adjustments (Effects > Photo)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-combined-adjustments-001",
+        "bb-landscape-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R26",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/PhotoAdjustments/PhotoAdjustmentsEffect/PhotoAdjEffectPlugin.cs for property defaults, ranges and the render path. Treat this as the Photo plugin with its own stable ID. Compare the Adjustment menu version only to reuse helpers where the original stages and ranges match. Use the prepared assets/icons/bb_photo_adjustments_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-photo-adjustments-001.cjs, retaining screenshots and measured outputs under build/bb-photo-adjustments-001/. Report the production call path and limitations in docs/scratch/bb-photo-adjustments-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js"
+      ],
+      "acceptance": [
+        "Effects > Photo exposes Combined Adjustments with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "A midtone and saturated edge fixture checks the actual Photo stage order and a non-default setting. Both Combined Adjustments menu entries resolve to their own actions.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-hsv-gradients-001",
+      "title": "R18: HSV Gradients (Effects > Render)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-flames-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R18",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/HSVGradients/HSVGradientsEffect/GradientEffectEffectPlugin.cs for property defaults, ranges and the render path. Implement the source spatial modes and its RGB, shorter HSV and longer HSV interpolation paths. Trace palette/color defaults, angle and edge handling. Use the prepared assets/icons/bb_hsv_gradients_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-hsv-gradients-001.cjs, retaining screenshots and measured outputs under build/bb-hsv-gradients-001/. Report the production call path and limitations in docs/scratch/bb-hsv-gradients-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js"
+      ],
+      "acceptance": [
+        "Effects > Render exposes HSV Gradients with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "A fixed hue pair and offset selection verify the midpoint for all three interpolation modes plus a second spatial style and transparent edges.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-calendar-001",
+      "title": "R15: Calendar (Effects > Render)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-hsv-gradients-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R15",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/Calendar/CalendarEffect/CalendarEffectPlugin.cs for property defaults, ranges and the render path. Port the calendar layout, dates, and reference formatting into the project's Canvas text path. Make fixture date, locale and font explicit for repeatability. Use the prepared assets/icons/bb_calendar_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-calendar-001.cjs, retaining screenshots and measured outputs under build/bb-calendar-001/. Report the production call path and limitations in docs/scratch/bb-calendar-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js"
+      ],
+      "acceptance": [
+        "Effects > Render exposes Calendar with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "Fixed leap February and a month starting on a different weekday render the expected cells and labels within the selection.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-outlined-gradient-text-001",
+      "title": "R12: Outlined / Gradient text (Effects > Text Formations)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R12",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/BBOutlinedGradientText/OutlinedGradientTextEffect/OutlinedGradientTextEffectPlugin.cs for property defaults, ranges and the render path. Add the Text Formations submenu and reusable text mask or rasterization helpers where appropriate. Port outline and the source's solid and four gradient directions with paint.js controls. Use the prepared assets/icons/bb_outlined_gradient_text_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-outlined-gradient-text-001.cjs, retaining screenshots and measured outputs under build/bb-outlined-gradient-text-001/. Report the production call path and limitations in docs/scratch/bb-outlined-gradient-text-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js",
+        "js/src/engine/document/history/action/actions/document/effect/BitmapEffectAction.js"
+      ],
+      "acceptance": [
+        "Effects > Text Formations exposes Outlined / Gradient text with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "A fixed-font fixture checks outline, a solid fill, two gradient directions, alpha edges and text placement inside an offset selection.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-meme-maker-001",
+      "title": "R28: Meme Maker (Effects > Photo)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-outlined-gradient-text-001",
+        "bb-photo-adjustments-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R28",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/MemeMaker/MemeMakerEffect/MemeMakerEffectPlugin.cs for property defaults, ranges and the render path. Port caption layout, placement, typography and compositing from the reference. Reuse text helpers from the earlier port only where layout behavior agrees. Use the prepared assets/icons/bb_meme_maker_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-meme-maker-001.cjs, retaining screenshots and measured outputs under build/bb-meme-maker-001/. Report the production call path and limitations in docs/scratch/bb-meme-maker-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js",
+        "js/src/engine/document/history/action/actions/document/effect/BitmapEffectAction.js"
+      ],
+      "acceptance": [
+        "Effects > Photo exposes Meme Maker with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "A fixed-font image checks both caption placements and an empty or long caption, including alpha edges and clipping.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-seam-carving-horizontal-001",
+      "title": "R30: Seam Carving - Horizontal (Effects > Photo)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-meme-maker-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R30",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/SeamCarving/SeamCarvingEffect/SeamCarvingEffectHPlugin.cs for property defaults, ranges and the render path. Port the horizontal seam algorithm first and provide an orientation-aware helper for the second entry. Trace source dimensions, energy, tie ordering and precisely how the effect places the reduced result in the destination surface. Use the prepared assets/icons/bb_seam_carving_horizontal_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-seam-carving-horizontal-001.cjs, retaining screenshots and measured outputs under build/bb-seam-carving-horizontal-001/. Report the production call path and limitations in docs/scratch/bb-seam-carving-horizontal-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js",
+        "js/src/engine/document/history/action/actions/document/effect/BitmapEffectAction.js",
+        "js/src/engine/document/DocumentWorkspace.js"
+      ],
+      "acceptance": [
+        "Effects > Photo exposes Seam Carving - Horizontal with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "An asymmetric synthetic fixture demonstrates which seam is removed and how reduced height is represented. Verify the source-defined selection and output dimensions.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-seam-carving-vertical-001",
+      "title": "R31: Seam Carving - Vertical (Effects > Photo)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-seam-carving-horizontal-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R31",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/SeamCarving/SeamCarvingEffect/SeamCarvingEffectPlugin.cs for property defaults, ranges and the render path. Implement the vertical entry on the shared seam algorithm, including width reduction, making orientation and any reference differences explicit. Use the prepared assets/icons/bb_seam_carving_vertical_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-seam-carving-vertical-001.cjs, retaining screenshots and measured outputs under build/bb-seam-carving-vertical-001/. Report the production call path and limitations in docs/scratch/bb-seam-carving-vertical-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js",
+        "js/src/engine/document/history/action/actions/document/effect/BitmapEffectAction.js",
+        "js/src/engine/document/DocumentWorkspace.js"
+      ],
+      "acceptance": [
+        "Effects > Photo exposes Seam Carving - Vertical with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "An asymmetric fixture checks vertical seam choice and width behavior. Verify both entries and exercise the horizontal probe again.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-outline-object-001",
+      "title": "R33: Outline Object (Effects > Object)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R33",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/ObjectTools/ObjectTools/OutlineObjectEffectPlugin.cs for property defaults, ranges and the render path. Use the layer alpha footprint, including holes and fractional alpha. Keep Outline Edge and other prior Object actions distinct. Use the prepared assets/icons/bb_outline_object_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-outline-object-001.cjs, retaining screenshots and measured outputs under build/bb-outline-object-001/. Report the production call path and limitations in docs/scratch/bb-outline-object-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js"
+      ],
+      "acceptance": [
+        "Effects > Object exposes Outline Object with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "A hard silhouette with a hole and a semitransparent edge verifies outline width, color and which sides of the alpha boundary change.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-feather-object-001",
+      "title": "R33: Feather Object Pro (Effects > Object)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-outline-object-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R33",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/ObjectTools/ObjectTools/FeatherObjectEffectPlugin.cs for property defaults, ranges and the render path. Port the source alpha-distance and feather controls without confusing an alpha edge with the document selection. Trace treatment of alpha-zero color. Use the prepared assets/icons/bb_feather_object_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-feather-object-001.cjs, retaining screenshots and measured outputs under build/bb-feather-object-001/. Report the production call path and limitations in docs/scratch/bb-feather-object-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js"
+      ],
+      "acceptance": [
+        "Effects > Object exposes Feather Object Pro with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "A silhouette and a fractional edge with two feather settings show expected alpha samples and preserved untouched color.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-bevel-object-001",
+      "title": "R33: Bevel Object (Effects > Object)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-feather-object-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R33",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/ObjectTools/ObjectTools/BevelObjectPlugin.cs for property defaults, ranges and the render path. Port the source bevel and lighting calculations from the object alpha field, including interior and edge handling. Use the prepared assets/icons/bb_bevel_object_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-bevel-object-001.cjs, retaining screenshots and measured outputs under build/bb-bevel-object-001/. Report the production call path and limitations in docs/scratch/bb-bevel-object-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js"
+      ],
+      "acceptance": [
+        "Effects > Object exposes Bevel Object with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "For an asymmetric alpha object the expected side is highlighted, the opposite side is shaded, and a direction change swaps those samples.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-inner-shadow-object-001",
+      "title": "R33: Inner Shadow (Effects > Object)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-bevel-object-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R33",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/ObjectTools/ObjectTools/InnerShadowEffectPlugin.cs for property defaults, ranges and the render path. Port compositing of the inner shadow according to the object mask and source offset, blur, color and opacity behavior. Use the prepared assets/icons/bb_inner_shadow_object_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-inner-shadow-object-001.cjs, retaining screenshots and measured outputs under build/bb-inner-shadow-object-001/. Report the production call path and limitations in docs/scratch/bb-inner-shadow-object-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js"
+      ],
+      "acceptance": [
+        "Effects > Object exposes Inner Shadow with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "A transparent silhouette with a hole shows the source-defined interior shadow direction and leaves the exterior unchanged.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-object-shadow-001",
+      "title": "R33: Object Shadow Pro (Effects > Object)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-inner-shadow-object-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R33",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/ObjectTools/ObjectTools/ObjectShadowEffectPlugin.cs for property defaults, ranges and the render path. Port Object Shadow Pro as a distinct action beside Drop Shadow. Trace the source offset, blur, and option-dependent object and shadow compositing. Use the prepared assets/icons/bb_object_shadow_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-object-shadow-001.cjs, retaining screenshots and measured outputs under build/bb-object-shadow-001/. Report the production call path and limitations in docs/scratch/bb-object-shadow-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js"
+      ],
+      "acceptance": [
+        "Effects > Object exposes Object Shadow Pro with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "A known alpha object checks non-default signed offsets, resulting shadow coverage and the source-defined way to retain or hide the object.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-outline-selection-001",
+      "title": "R34: Outline Selection (Effects > Selection)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R34",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/SelectionTools/SelectionTools/OutlineSelectionEffectPlugin.cs for property defaults, ranges and the render path. Add the Selection submenu and pass the real selection mask to the outline renderer. Trace whether the result is pixels, selection state, or both and use the corresponding history type. Use the prepared assets/icons/bb_outline_selection_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-outline-selection-001.cjs, retaining screenshots and measured outputs under build/bb-outline-selection-001/. Report the production call path and limitations in docs/scratch/bb-outline-selection-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js",
+        "js/src/engine/document/history/action/actions/document/effect/BitmapEffectAction.js",
+        "js/src/engine/document/selection/Selection.js"
+      ],
+      "acceptance": [
+        "Effects > Selection exposes Outline Selection with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "Probe an offset non-rectangular selection and a hole; assert inner and outer sample pixels or selection state as dictated by the source.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-blur-selection-edge-001",
+      "title": "R34: Blur Selection Edge (Effects > Selection)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-outline-selection-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R34",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/SelectionTools/SelectionTools/BlurSelectionEdgeEffectPlugin.cs for property defaults, ranges and the render path. Use the real selection mask and preserve the source-defined treatment of pixels on both sides of the boundary. Reuse the Selection action support introduced earlier. Use the prepared assets/icons/bb_blur_selection_edge_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-blur-selection-edge-001.cjs, retaining screenshots and measured outputs under build/bb-blur-selection-edge-001/. Report the production call path and limitations in docs/scratch/bb-blur-selection-edge-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js",
+        "js/src/engine/document/history/action/actions/document/effect/BitmapEffectAction.js",
+        "js/src/engine/document/selection/Selection.js"
+      ],
+      "acceptance": [
+        "Effects > Selection exposes Blur Selection Edge with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "An offset antialiased selection and alpha edge show the expected blur radius behavior plus original pixels away from the edge.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-feather-selection-001",
+      "title": "R34: Feather Selection Pro (Effects > Selection)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-blur-selection-edge-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R34",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/SelectionTools/SelectionTools/FeatherSelectionEffectPlugin.cs for property defaults, ranges and the render path. Trace how the reference creates a falloff from selection coverage. Maintain the distinction between the visible selection and any pixel result. Use the prepared assets/icons/bb_feather_selection_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-feather-selection-001.cjs, retaining screenshots and measured outputs under build/bb-feather-selection-001/. Report the production call path and limitations in docs/scratch/bb-feather-selection-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js",
+        "js/src/engine/document/history/action/actions/document/effect/BitmapEffectAction.js",
+        "js/src/engine/document/selection/Selection.js"
+      ],
+      "acceptance": [
+        "Effects > Selection exposes Feather Selection Pro with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "A fixture with an offset selection and a hole verifies the sampled falloff at two strengths and its source-defined inside and outside behavior.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-bevel-selection-001",
+      "title": "R34: Bevel Selection (Effects > Selection)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-bevel-object-001",
+        "bb-feather-selection-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R34",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/SelectionTools/SelectionTools/BevelSelectionPlugin.cs for property defaults, ranges and the render path. Port bevel geometry and lighting from selection coverage, rather than layer alpha. Reuse compatible math from Bevel Object with separate mask inputs. Use the prepared assets/icons/bb_bevel_selection_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-bevel-selection-001.cjs, retaining screenshots and measured outputs under build/bb-bevel-selection-001/. Report the production call path and limitations in docs/scratch/bb-bevel-selection-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js",
+        "js/src/engine/document/history/action/actions/document/effect/BitmapEffectAction.js",
+        "js/src/engine/document/selection/Selection.js"
+      ],
+      "acceptance": [
+        "Effects > Selection exposes Bevel Selection with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "On a uniform opaque layer, only the selected shape contributes to the bevel. Probe light direction and a nonrectangular boundary.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-inner-shadow-selection-001",
+      "title": "R34: Inner Shadow (Effects > Selection)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-inner-shadow-object-001",
+        "bb-bevel-selection-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R34",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/SelectionTools/SelectionTools/SelectionInnerShadowEffectPlugin.cs for property defaults, ranges and the render path. Keep a new stable action ID distinct from Object > Inner Shadow. Port the source mask, blur, offset, and compositing behavior. Use the prepared assets/icons/bb_inner_shadow_selection_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-inner-shadow-selection-001.cjs, retaining screenshots and measured outputs under build/bb-inner-shadow-selection-001/. Report the production call path and limitations in docs/scratch/bb-inner-shadow-selection-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js",
+        "js/src/engine/document/history/action/actions/document/effect/BitmapEffectAction.js",
+        "js/src/engine/document/selection/Selection.js"
+      ],
+      "acceptance": [
+        "Effects > Selection exposes Inner Shadow with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "On a uniform layer, changing the selection changes the inner shadow. Probe the direction of an offset and verify the Object variant still resolves.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-fill-clipboard-001",
+      "title": "R35: Fill from Clipboard (Effects > Fill)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R35",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/FillFromClipboard/FillFromClipboardEffect/FillFromClipboardEffectPlugin.cs for property defaults, ranges and the render path. Add the Fill submenu. Acquire the clipboard image through DocumentIO and keep source-image acquisition separate from the tiling renderer. Match the reference anchor, no-sample behavior, and mirror variants. Use the prepared assets/icons/bb_fill_clipboard_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-fill-clipboard-001.cjs, retaining screenshots and measured outputs under build/bb-fill-clipboard-001/. Report the production call path and limitations in docs/scratch/bb-fill-clipboard-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js",
+        "js/src/engine/document/history/action/actions/document/effect/BitmapEffectAction.js",
+        "js/src/io/DocumentIO.js"
+      ],
+      "acceptance": [
+        "Effects > Fill exposes Fill from Clipboard with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "A small asymmetric clipboard image verifies a single stamp, all mirror modes, selected-boundary clipping and clean handling of a denied or empty clipboard.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-fill-file-001",
+      "title": "R36: Fill from File (Effects > Fill)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-fill-clipboard-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R36",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/FillFromFile/FillFromFileEffect/FillFromFileEffectPlugin.cs for property defaults, ranges and the render path. Use the existing file adapter and image decode path, then reuse the Fill from Clipboard tiling engine with a file source. Match the reference file selection, placement and mirror controls. Use the prepared assets/icons/bb_fill_file_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-fill-file-001.cjs, retaining screenshots and measured outputs under build/bb-fill-file-001/. Report the production call path and limitations in docs/scratch/bb-fill-file-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js",
+        "js/src/engine/document/history/action/actions/document/effect/BitmapEffectAction.js",
+        "js/src/io/DocumentIO.js"
+      ],
+      "acceptance": [
+        "Effects > Fill exposes Fill from File with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "Load a known local fixture through the normal picker path. Verify a mirrored fill and confirm a cancelled or invalid file leaves pixels and history unchanged.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-paste-alpha-001",
+      "title": "R37: Paste Alpha (Effects > Object)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-fill-clipboard-001",
+        "bb-object-shadow-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R37",
+      "scope": "Difficulty: difficult. Recommended model: Sonnet. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/PasteAlpha/PasteAlphaEffect/PasteAlphaEffectPlugin.cs for property defaults, ranges and the render path. Use the existing cross-platform clipboard image path. Trace the grayscale versus alpha-channel sources and the replace, minimum and multiply options. Preserve RGB and source-defined alignment. Use the prepared assets/icons/bb_paste_alpha_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-paste-alpha-001.cjs, retaining screenshots and measured outputs under build/bb-paste-alpha-001/. Report the production call path and limitations in docs/scratch/bb-paste-alpha-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js",
+        "js/src/engine/document/history/action/actions/document/effect/BitmapEffectAction.js",
+        "js/src/io/DocumentIO.js"
+      ],
+      "acceptance": [
+        "Effects > Object exposes Paste Alpha with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "A small RGBA clipboard fixture checks both alpha sources and all three merge rules, plus no result on clipboard denial.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-chart-base-001",
+      "title": "R11: Chart or Graph base and data editor (Effects > Render)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-calendar-001",
+        "bb-temperature-001",
+        "bb-hue-saturation-plus-001",
+        "bb-combined-adjustments-001",
+        "bb-vignette-plus-001",
+        "bb-remove-dust-001",
+        "bb-polygon-stars-001",
+        "bb-dimensions-001",
+        "bb-flames-001",
+        "bb-dream-001",
+        "bb-oil-painting-plus-001",
+        "bb-pastel-001",
+        "bb-gaussian-blur-plus-001",
+        "bb-floyd-steinberg-001",
+        "bb-landscape-001",
+        "bb-photo-adjustments-001",
+        "bb-hsv-gradients-001",
+        "bb-outlined-gradient-text-001",
+        "bb-meme-maker-001",
+        "bb-seam-carving-horizontal-001",
+        "bb-seam-carving-vertical-001",
+        "bb-outline-object-001",
+        "bb-feather-object-001",
+        "bb-bevel-object-001",
+        "bb-inner-shadow-object-001",
+        "bb-object-shadow-001",
+        "bb-outline-selection-001",
+        "bb-blur-selection-edge-001",
+        "bb-feather-selection-001",
+        "bb-bevel-selection-001",
+        "bb-inner-shadow-selection-001",
+        "bb-fill-clipboard-001",
+        "bb-fill-file-001",
+        "bb-paste-alpha-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R11",
+      "scope": "Difficulty: difficult. Recommended model: Opus. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/BBChart/BBChart/EffectPlugin.cs for property defaults, ranges and the render path. Follow docs/plans/bb-chart.md stage 1. Make the default Line mode work through a native paint.js style dialog, validated series and point input, and Canvas rendering within selection bounds. Use the prepared assets/icons/bb_chart_effect.png and the native paint.js UI. Implement only the stage in the plan and disclose the remaining stage in the report. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-chart-base-001.cjs, retaining screenshots and measured outputs under build/bb-chart-base-001/. Report the production call path and limitations in docs/scratch/bb-chart-base-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js",
+        "js/src/engine/document/history/action/actions/document/effect/BitmapEffectAction.js",
+        "js/src/interface/window/dialog/ChartEffectDialog.js"
+      ],
+      "acceptance": [
+        "Effects > Render exposes Chart or Graph with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "A fixed line series renders in an offset selection, updates when edited, and handles an invalid point without committing changes.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-chart-001",
+      "title": "R11: Chart or Graph (Effects > Render)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-chart-base-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R11",
+      "scope": "Difficulty: difficult. Recommended model: Opus. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/BBChart/BBChart/EffectPlugin.cs for property defaults, ranges and the render path. Follow docs/plans/bb-chart.md stage 2. Complete reference chart types and data/settings behavior using the base chart renderer and editor. Use the prepared assets/icons/bb_chart_effect.png and the native paint.js UI. Keep the existing action and NOTICE entry from the first stage. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-chart-001.cjs, retaining screenshots and measured outputs under build/bb-chart-001/. Report the production call path and limitations in docs/scratch/bb-chart-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js",
+        "js/src/engine/document/history/action/actions/document/effect/BitmapEffectAction.js",
+        "js/src/interface/window/dialog/ChartEffectDialog.js"
+      ],
+      "acceptance": [
+        "Effects > Render exposes Chart or Graph with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "The source-side list is mapped to implemented chart styles. A numeric fixture confirms representative line, bar and radial plots, legends, type changes, and persistence of data.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-creative-text-base-001",
+      "title": "R13: Creative Text Pro text and lighting (Effects > Text Formations)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-chart-001",
+        "bb-outlined-gradient-text-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R13",
+      "scope": "Difficulty: difficult. Recommended model: Opus. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/CreativeTextPro/CreativeTextProEffect/CreativeTextProEffectPlugin.cs for property defaults, ranges and the render path. Follow docs/plans/bb-creative-text-pro.md stage 1. Implement text mask, font fallback, object mode and normal material lighting using the app's text and dialog components. Use the prepared assets/icons/bb_creative_text_pro_effect.png and the native paint.js UI. Implement only the stage in the plan and disclose the remaining stage in the report. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-creative-text-base-001.cjs, retaining screenshots and measured outputs under build/bb-creative-text-base-001/. Report the production call path and limitations in docs/scratch/bb-creative-text-base-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js",
+        "js/src/engine/document/history/action/actions/document/effect/BitmapEffectAction.js"
+      ],
+      "acceptance": [
+        "Effects > Text Formations exposes Creative Text Pro with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "An offset, fixed-font fixture verifies object output, light-angle change, blur and softness, and transparency at text edges.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-creative-text-pro-001",
+      "title": "R13: Creative Text Pro (Effects > Text Formations)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-creative-text-base-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R13",
+      "scope": "Difficulty: difficult. Recommended model: Opus. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/CreativeTextPro/CreativeTextProEffect/CreativeTextProEffectPlugin.cs for property defaults, ranges and the render path. Follow docs/plans/bb-creative-text-pro.md stage 2. Finish the variation and color controls with original procedural materials and account for each source preset. Record any exact visual parity limitation. Use the prepared assets/icons/bb_creative_text_pro_effect.png and the native paint.js UI. Keep the existing action and NOTICE entry from the first stage. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-creative-text-pro-001.cjs, retaining screenshots and measured outputs under build/bb-creative-text-pro-001/. Report the production call path and limitations in docs/scratch/bb-creative-text-pro-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js",
+        "js/src/engine/document/history/action/actions/document/effect/BitmapEffectAction.js"
+      ],
+      "acceptance": [
+        "Effects > Text Formations exposes Creative Text Pro with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "The available material choices and their conditional controls are traced to the source. A fixed glyph renders visibly distinct preset families and responds to the documented rotation, strength and color settings.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": false
+    },
+    {
+      "id": "bb-level-horizon-001",
+      "title": "R27: Level Horizon/Plumb Bob (Effects > Photo)",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-creative-text-pro-001",
+        "bb-seam-carving-vertical-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R27",
+      "scope": "Difficulty: difficult. Recommended model: Opus. Read /Users/benjaminbrown/progs/paintdotjs-extensions/reference/decompiled/LevelHorizon/LevelHorizonEffect/LevelHorizonEffectPlugin.cs for property defaults, ranges and the render path. Follow docs/plans/bb-level-horizon.md. Implement two editable preview endpoints and the source-guided Rotate Zoom transform with guidelines, zoom, tiling and background behavior. Use the prepared assets/icons/bb_level_horizon_effect.png and the native paint.js UI. Credit BoltBait for this effect in NOTICE.md. Keep unrelated menu entries, actions and shortcuts intact. Verify independently derived source or geometry samples with tests/smoke/bb-level-horizon-001.cjs, retaining screenshots and measured outputs under build/bb-level-horizon-001/. Report the production call path and limitations in docs/scratch/bb-level-horizon-001.md. Finish with What to check.",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md",
+        "js/src/interface/window/dialog/EffectConfigDialog.js",
+        "js/src/engine/document/history/action/actions/document/effect/BitmapEffectAction.js",
+        "js/src/engine/document/DocumentWorkspace.js"
+      ],
+      "acceptance": [
+        "Effects > Photo exposes Level Horizon/Plumb Bob with the prepared icon and the reference controls, choices, defaults and ranges for this stage, shown by real menu and dialog input.",
+        "A real pointer test sets a sloped horizon or a tilted plumb line. The committed orientation is correct, including an offset selection and the coincident-endpoint case.",
+        "The focused smoke probe verifies the source-defined selection boundary and a single undoable commit. Cancel restores the original image and adds no history entry."
+      ],
+      "stop_after_review": true
     }
   ]
 }

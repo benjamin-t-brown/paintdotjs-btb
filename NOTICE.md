@@ -25,6 +25,9 @@ notices for the fonts distributed with a particular release.
 These effects are ports of freeware Paint.NET plugins. The controls, defaults, ranges and pixel math
 follow the original plugin; the code is rewritten in the paint.js project style.
 
+The prepared menu icons named `bb_*_effect.png` come from BoltBait's Paint.NET plugin pack and
+are credited to BoltBait.
+
 - Flip Horizontal: after BoltBait's Flip Horizontal effect (Flip plugin by BoltBait).
 - Flip Vertical: after BoltBait's Flip Vertical effect (Flip plugin by BoltBait).
 - Switch Alpha to Gray: after BoltBait's Alpha to Gray effect (Alpha2Gray plugin by BoltBait).
