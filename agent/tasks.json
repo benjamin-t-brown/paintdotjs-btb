@@ -666,6 +666,31 @@
         "log": "build/agent-runs/loop-20261130T205145-598509/0009-verify-627331/verification.log",
         "verified_content": "3e63a31c256238336157ed667843c1049af71e7ce742ec92c8c6aa9c640e2b7b"
       }
+    },
+    {
+      "id": "shortcut-browser-defaults-001",
+      "title": "R1: Audit application shortcuts and prevent browser defaults in web and Electron",
+      "kind": "shortcut",
+      "status": "ready",
+      "depends_on": [],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-2.md R1",
+      "scope": "User reports that Ctrl+A on a canvas document in the web build triggers browser selection behavior instead of reliably selecting the image. Difficulty: difficult. Recommended model: Sonnet. Inventory the active default and user-rebound ActionRegistry shortcuts, with attention to browser-colliding Ctrl or Cmd combinations, tool hotkeys, and the Select All action. Trace the production keydown path through AppView, ActionRegistry, ShortcutKey, TextTool, SettingsKeyboardEntry and ModalDialogController before editing. Reproduce the user case with real keyboard input on a focused canvas, then fix cancelable application-owned shortcuts so the browser default is prevented and the intended action runs exactly once in both web and Electron. Preserve native keyboard behavior in input, textarea, contenteditable and dialog controls, intentional page-text selection, Text tool editing, IME and AltGraph input; do not globally swallow unrelated keys or change shortcut assignments. Check user-rebound shortcuts through the same dispatch path. Record any browser or operating-system reserved combination that never reaches a cancelable keydown, with its platform and a concrete follow-up decision; do not claim an uncatchable shortcut works. Add tests/smoke/shortcut-browser-defaults-001.cjs using page.keyboard and assertions on canvas selection, document history, page text selection and event cancellation, including a representative matrix of registered browser-colliding bindings plus the native-editing exceptions. The smoke runner serves the web build inside Electron, so report this as web-mode coverage and arrange a separate isolated desktop-app protocol check with the interactive lead; do not label the smoke process as a real browser or packaged desktop test. Give the lead a short real-browser checklist for final web verification. Production edits should stay in the keyboard routing files below unless a traced call path requires another file; name and justify any extension in the report. Do not modify the queue, controller, verifier, task rules, unrelated actions, packaging or release flow. Report the before and after behavior, the binding audit, test artifacts and any browser-reserved limits in docs/scratch/shortcut-browser-defaults-001.md, ending with a What to check note.",
+      "production_files": [
+        "js/src/engine/AppView.js",
+        "js/src/engine/document/history/action/ActionRegistry.js",
+        "js/src/engine/util/ShortcutKey.js",
+        "js/src/engine/document/tool/tool/TextTool.js",
+        "js/src/interface/window/settings/entry/SettingsKeyboardEntry.js",
+        "js/src/interface/window/ModalDialogController.js"
+      ],
+      "acceptance": [
+        "With a canvas document active, real Ctrl+A or Cmd+A input selects the complete image exactly once without selecting page text or invoking browser Select All; the probe checks the selection and history state.",
+        "An inventory of active default and rebound shortcuts identifies browser-colliding combinations, and representative real-key probes show application-owned combinations run once with their cancelable browser defaults suppressed in web mode.",
+        "Native typing, text selection, clipboard editing and shortcut capture still work in text fields, modal dialogs and the Text tool; IME and AltGraph input and intentional selected page text retain their expected behavior.",
+        "The smoke gate passes; the report distinguishes served web mode, isolated packaged Electron verification and a real-browser check, and records any combination that the browser or operating system does not deliver to the page for a separate product decision."
+      ],
+      "stop_after_review": true
     }
   ]
 }
