@@ -58,6 +58,6 @@ is accepted, for a checkpoint. The controller adds `loop_attempts`, `last_run`, 
 
 ## Models
 
-Pinned in `agent/tools.json`: worker Sonnet 5.5 high; planner and reviewer Opus 5.5 high. Change pins
+Pinned in `agent/tools.json`: worker and reviewer Sonnet 5.5 high; planner Opus 5.5 high. Change pins
 only while stopped. Record Difficulty and Recommended model in each scope; when a task is clearly hard
 (cross-cutting renderer or history rewrite), split it first, and only then consider a stronger worker.
