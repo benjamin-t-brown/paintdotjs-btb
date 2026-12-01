@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "tasks": [
+    {
+      "id": "bb-flip-001",
+      "title": "R9+R10: Flip Horizontal and Flip Vertical effects",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R9+R10",
+      "scope": "Port reference/decompiled/Flip (FlipHEffect.cs, FlipVEffect.cs): mirror the selected pixels within the selection bounds, with no dialog. In Paint.NET the plugin has no submenu, so it appears at the root of the Effects menu after the submenus. Add built-in root-entry support to EffectsMenu (a separator, then root built-ins sorted together with any root plugin effects) rather than inventing a submenu. Use BitmapEffectEngine.instant or a spatial definition, whichever handles the selection-bounds mirror correctly. Read the decompiled plugin first; a direct port of its pixel math is allowed (see agent/RULES.md). Keep its controls, defaults and ranges; use the plugin's labels. Add the English strings to assets/lang/en.json, use the icon the lead already copied into assets/icons/, and add a NOTICE.md line under a Third-party effect ports section (create the section if it is missing). The effect respects the selection like other built-ins. Difficulty: routine. Recommended model: Sonnet. Effect ids: flipHorizontalEffect and flipVerticalEffect, icons flip_horizontal_effect.png and flip_vertical_effect.png (already present in assets/icons/).",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md"
+      ],
+      "acceptance": [
+        "Effects shows Flip Horizontal and Flip Vertical at the root of the menu after the submenus, opened by real clicks in tests/smoke/bb-flip-001.cjs with a screenshot.",
+        "On an asymmetric probe image, Flip Horizontal mirrors pixels left to right and Flip Vertical top to bottom, checked pixel by pixel with getImageData.",
+        "With a rectangular selection, only pixels inside the selection change, mirrored about the selection bounds, and each apply adds exactly one history entry that undo reverts.",
+        "NOTICE.md has a Third-party effect ports section crediting BoltBait for both effects."
+      ]
+    },
+    {
+      "id": "bb-alpha-gray-001",
+      "title": "R1+R2: Switch Alpha to Gray and Switch Gray to Alpha",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-flip-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R1+R2",
+      "scope": "Port reference/decompiled/Alpha2Gray and reference/decompiled/Gray2Alpha into Effects > Object (the existing object submenu). Alpha to Gray: one checkbox, default off, as in the plugin. Gray to Alpha: a choice between White and Black (default White) that deletes that tone into transparency, as in the plugin. Read the decompiled plugin first; a direct port of its pixel math is allowed (see agent/RULES.md). Keep its controls, defaults and ranges; use the plugin's labels. Add the English strings to assets/lang/en.json, use the icon the lead already copied into assets/icons/, and add a NOTICE.md line under a Third-party effect ports section (create the section if it is missing). The effect respects the selection like other built-ins. Difficulty: routine. Recommended model: Sonnet. Effect ids: alphaToGrayEffect and grayToAlphaEffect, icons alpha_to_gray_effect.png and gray_to_alpha_effect.png (already present in assets/icons/).",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md"
+      ],
+      "acceptance": [
+        "Effects > Object lists Switch Alpha to Gray and Switch Gray to Alpha with the plugin controls and defaults, opened by real clicks in tests/smoke/bb-alpha-gray-001.cjs.",
+        "Alpha to Gray turns a probe image with an alpha ramp into opaque gray values that match the ported formula at sample pixels.",
+        "Gray to Alpha with White makes white pixels transparent and black pixels opaque, and Black does the reverse, checked at sample pixels.",
+        "Each apply adds exactly one history entry and undo restores the original pixels."
+      ]
+    },
+    {
+      "id": "bb-transparency-001",
+      "title": "R8: Transparency adjustment",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-flip-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R8",
+      "scope": "Port reference/decompiled/Transparency into the Adjustments menu as a built-in adjustment. It has an amount slider from -100 to 100, default 0, labelled Transparent to Opaque, and the plugin checkbox (default on); match the plugin meaning of that checkbox. Read the decompiled plugin first; a direct port of its pixel math is allowed (see agent/RULES.md). Keep its controls, defaults and ranges; use the plugin's labels. Add the English strings to assets/lang/en.json, use the icon the lead already copied into assets/icons/, and add a NOTICE.md line under a Third-party effect ports section (create the section if it is missing). The effect respects the selection like other built-ins. Difficulty: routine. Recommended model: Sonnet. Effect ids: transparencyEffect, icon transparency_effect.png (already present in assets/icons/).",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/AdjustmentsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md"
+      ],
+      "acceptance": [
+        "Adjustments lists Transparency with the plugin slider and checkbox and their defaults, opened by real clicks in tests/smoke/bb-transparency-001.cjs.",
+        "Negative amounts lower alpha and positive amounts raise alpha on a semi-transparent probe image, matching the ported formula at sample pixels, and amount 0 leaves pixels unchanged.",
+        "Each apply adds exactly one history entry and undo restores the original pixels."
+      ]
+    },
+    {
+      "id": "bb-color-balance-001",
+      "title": "R4: Color Balance adjustment",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-flip-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R4",
+      "scope": "Port reference/decompiled/ColorBalance into the Adjustments menu: Cyan-Red, Magenta-Green, Yellow-Blue and Brightness/Contrast sliders, all -100 to 100 with default 0, plus the fifth control. Port its meaning. Gradient-styled slider tracks are optional, but use the existing range track styles if they fit. Read the decompiled plugin first; a direct port of its pixel math is allowed (see agent/RULES.md). Keep its controls, defaults and ranges; use the plugin's labels. Add the English strings to assets/lang/en.json, use the icon the lead already copied into assets/icons/, and add a NOTICE.md line under a Third-party effect ports section (create the section if it is missing). The effect respects the selection like other built-ins. Difficulty: routine. Recommended model: Sonnet. Effect ids: colorBalanceEffect, icon color_balance_effect.png (already present in assets/icons/).",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/AdjustmentsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md"
+      ],
+      "acceptance": [
+        "Adjustments lists Color Balance with the plugin five controls and defaults, opened by real clicks in tests/smoke/bb-color-balance-001.cjs.",
+        "At the defaults the probe image is unchanged, and moving Cyan-Red toward Red raises the red channel at sample pixels by the amount the ported formula gives.",
+        "Each apply adds exactly one history entry and undo restores the original pixels."
+      ]
+    },
+    {
+      "id": "bb-bw-plus-001",
+      "title": "R3: Black and White+ adjustment",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-flip-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R3",
+      "scope": "Port reference/decompiled/BandWPlus into the Adjustments menu as Black and White+, next to the existing Black and White. Six conversion methods (Paint.NET, Luminosity, Average, Lightness, Maximum, Minimum; default Paint.NET) and the Brightness/Contrast pair (defaults -10 and 10). Leave the existing desaturateEffect unchanged. Read the decompiled plugin first; a direct port of its pixel math is allowed (see agent/RULES.md). Keep its controls, defaults and ranges; use the plugin's labels. Add the English strings to assets/lang/en.json, use the icon the lead already copied into assets/icons/, and add a NOTICE.md line under a Third-party effect ports section (create the section if it is missing). The effect respects the selection like other built-ins. Difficulty: routine. Recommended model: Sonnet. Effect ids: blackAndWhitePlusEffect, icon black_and_white_plus_effect.png (already present in assets/icons/).",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/AdjustmentsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md"
+      ],
+      "acceptance": [
+        "Adjustments lists Black and White+ with the six methods and the brightness and contrast defaults, opened by real clicks in tests/smoke/bb-bw-plus-001.cjs.",
+        "For a probe pixel of known RGB, each method yields the gray value the ported formula gives, with the result asserted per method.",
+        "The existing Black and White adjustment still produces the same pixels as before.",
+        "Each apply adds exactly one history entry and undo restores the original pixels."
+      ]
+    },
+    {
+      "id": "bb-grid-001",
+      "title": "R17: Grid / Checkerboard render effect",
+      "kind": "extension",
+      "status": "ready",
+      "depends_on": [
+        "bb-flip-001"
+      ],
+      "verification": "smoke",
+      "request": "docs/requests/2026-11-30-1.md R17",
+      "scope": "Port reference/decompiled/GridCheckerboard into Effects > Render: a choice between Draw a Grid and Draw a Checker board, Size (1 to 1000, default 10), Line width (1 to 100, default 1, read-only for checkerboard), primary color, and the secondary choice between source canvas and a custom color. For the color defaults, use the palette primary and secondary colors at dialog open if the effect pipeline can see them; otherwise use black and white, and say so in the report. Read the decompiled plugin first; a direct port of its pixel math is allowed (see agent/RULES.md). Keep its controls, defaults and ranges; use the plugin's labels. Add the English strings to assets/lang/en.json, use the icon the lead already copied into assets/icons/, and add a NOTICE.md line under a Third-party effect ports section (create the section if it is missing). The effect respects the selection like other built-ins. Difficulty: routine. Recommended model: Sonnet. Effect ids: gridCheckerboardEffect, icon grid_checkerboard_effect.png (already present in assets/icons/).",
+      "production_files": [
+        "js/src/engine/document/effect/BitmapEffectEngine.js",
+        "js/src/interface/panel/header/main/menu/EffectsMenu.js",
+        "assets/lang/en.json",
+        "NOTICE.md"
+      ],
+      "acceptance": [
+        "Effects > Render lists Grid / Checkerboard with the plugin controls, opened by real clicks in tests/smoke/bb-grid-001.cjs.",
+        "Grid mode at size 10 and width 1 draws primary-colored lines on the 10 px lattice and keeps the source pixels between lines, checked at sample pixels.",
+        "Checkerboard mode alternates the primary color and the secondary color or the source in 10 px cells, checked at sample pixels.",
+        "Each apply adds exactly one history entry and undo restores the original pixels."
+      ],
+      "stop_after_review": true
+    }
+  ]
+}

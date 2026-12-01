@@ -14,3 +14,9 @@ service_worker.js
 /run/*
 !/run/test.png
 .tmp
+
+# Agent queue
+/reference/*
+!/reference/README.md
+__pycache__/
+/agent/RUN_STATUS.md

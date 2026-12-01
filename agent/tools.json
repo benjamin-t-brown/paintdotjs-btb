@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "tools": {
+    "claude": "claude",
+    "node": "node",
+    "npm": "npm",
+    "npx": "npx",
+    "python": "python3"
+  },
+  "agent_models": {
+    "worker": {"model": "us.anthropic.claude-sonnet-5-5", "effort": "high"},
+    "planner": {"model": "us.anthropic.claude-opus-5-5", "effort": "high"},
+    "reviewer": {"model": "us.anthropic.claude-opus-5-5", "effort": "high"}
+  }
+}
