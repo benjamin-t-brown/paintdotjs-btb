@@ -1,14 +1,14 @@
 {
   "name": "paintdotjs",
   "version": "2.5.1",
-  "description": "An open source general-purpose raster graphics editor program.",
+  "description": "An unofficial paint.js fork maintained by Benjamin Brown.",
   "main": "js/platform/desktop/main.js",
   "desktopName": "paintdotjs.desktop",
   "license": "MIT",
-  "homepage": "https://paintjs.net/",
+  "homepage": "https://github.com/benjamin-t-brown/paintdotjs-btb",
   "repository": {
     "type": "git",
-    "url": "https://github.com/LabyStudio/paintdotjs.git"
+    "url": "https://github.com/benjamin-t-brown/paintdotjs-btb.git"
   },
   "scripts": {
     "lint": "eslint js src scripts webpack.config.js",
@@ -42,8 +42,8 @@
     "paintnet"
   ],
   "author": {
-    "name": "LabyStudio",
-    "url": "https://github.com/LabyStudio"
+    "name": "Benjamin Brown",
+    "url": "https://github.com/benjamin-t-brown"
   },
   "engines": {
     "node": ">=22"
@@ -70,9 +70,9 @@
   },
   "build": {
     "appId": "net.paintjs.desktop",
-    "productName": "paint.js",
+    "productName": "paint.js BTB",
     "executableName": "paintdotjs",
-    "artifactName": "paintdotjs-${version}-${os}-${arch}.${ext}",
+    "artifactName": "paintdotjs-btb-${version}-${os}-${arch}.${ext}",
     "asar": true,
     "files": [
       "**/*",
@@ -96,8 +96,8 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "LabyStudio",
-        "repo": "paintdotjs",
+        "owner": "benjamin-t-brown",
+        "repo": "paintdotjs-btb",
         "releaseType": "release"
       }
     ],
@@ -256,10 +256,10 @@
         "AppImage",
         "deb"
       ],
-      "maintainer": "LabyStudio <labystudio@gmail.com>",
+      "maintainer": "Benjamin Brown <1266353+benjamin-t-brown@users.noreply.github.com>",
       "syncDesktopName": true,
       "synopsis": "An open source raster graphics editor",
-      "description": "An open source general-purpose raster graphics editor with support for multiple documents, layers, and common image formats."
+      "description": "Benjamin Brown's unofficial paint.js fork with additional effects and support for multiple documents, layers, and common image formats."
     }
   }
 }

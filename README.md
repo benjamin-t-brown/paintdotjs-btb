@@ -1,17 +1,16 @@
-![header.png](.github/assets/header.png)
+# paint.js BTB
 
-**paint.js** is an unofficial, proof-of-concept, cross-platform **JavaScript** port of the Windows only
-raster graphics editor **Paint.NET** by [Rick Brewster](https://www.getpaint.net/). This port is
-available for the web and as an Electron desktop application.
+**paint.js BTB** is an unofficial fork maintained and distributed by
+[Benjamin Brown](https://github.com/benjamin-t-brown). It builds on
+[LabyStudio's paint.js](https://github.com/LabyStudio/paintdotjs), a cross-platform JavaScript port of
+**Paint.NET** by [Rick Brewster](https://www.getpaint.net/). The fork adds image effects and desktop
+builds for Linux and Windows.
 
 Its core editing model is based on **Paint.NET 3.36.7**, the last version released under the original
 MIT-compatible license, while the current interface and behavior follow Paint.NET v5.2+.
 
-## Why?
-
-Paint.NET is one of the best image editors available on Windows, combining powerful features with a simple, intuitive interface.
-After switching to Linux, it became the application I missed most and one I had relied on every day.
-I have been developing [paint.js](https://github.com/LabyStudio/paintdotjs) since February 2024, with the goal of bringing that familiar editing experience to Linux, macOS, and the web.
+LabyStudio started paint.js in February 2024 to bring the Paint.NET editing experience to Linux,
+macOS, and the web.
 
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE.md)
 
@@ -20,6 +19,13 @@ I have been developing [paint.js](https://github.com/LabyStudio/paintdotjs) sinc
 ![Web application](.github/assets/web.png)
 
 ## Installation
+
+Download the Linux x64 AppImage or Debian package, or the Windows x64 installer, from
+[paint.js BTB Releases](https://github.com/benjamin-t-brown/paintdotjs-btb/releases).
+
+## Upstream builds
+
+LabyStudio distributes the original paint.js builds below.
 
 ### Web
 
