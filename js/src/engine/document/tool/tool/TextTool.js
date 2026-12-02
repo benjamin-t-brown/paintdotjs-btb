@@ -287,6 +287,12 @@ class TextTool extends DrawingTool {
     }
 
     onEditorKeyDown(event) {
+        // IME composition owns every key until it is committed. Escape or
+        // Enter here must confirm the candidate, not finish the text.
+        if (event.isComposing || event.keyCode === 229) {
+            event.stopPropagation();
+            return;
+        }
         const normalizedKey = String(event.key).toLowerCase();
         const eraseAction = typeof ActionRegistry === "undefined"
             ? null : ActionRegistry.get("menu.edit.eraseSelection");
@@ -345,9 +351,11 @@ class TextTool extends DrawingTool {
 
         const commandModifier = event.ctrlKey || event.metaKey || event.altKey;
         const functionKey = /^f(?:[1-9]|1[0-2])$/.test(normalizedKey);
-        if (!altGraph && (commandModifier || functionKey)
-            && ActionRegistry.dispatch(event)) {
-            event.preventDefault();
+        if (!altGraph && (commandModifier || functionKey)) {
+            const handled = ActionRegistry.dispatch(event);
+            if (handled || ActionRegistry.isShortcutBound(event)) {
+                event.preventDefault();
+            }
         }
         event.stopPropagation();
     }

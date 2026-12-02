@@ -3298,6 +3298,25 @@ html.effect-rendering * {
     border: 1px solid var(--pdn-control-border);
 }
 
+.effect-vector-picker {
+    display: block;
+    max-width: 100%;
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+    border: 1px solid var(--pdn-control-border);
+}
+
+.effect-config-vector-row.effect-config-readonly .effect-vector-picker {
+    opacity: .5;
+    cursor: default;
+}
+
+.effect-config-vector-axes {
+    display: grid;
+    gap: 2px;
+}
+
 .rotate-zoom-content > .effect-special-slider {
     gap: 6px;
 }

@@ -257,6 +257,7 @@ class AppView {
             if (!this.isInViewportClientArea(event.clientX, event.clientY)) {
                 return;
             }
+            this.clearPageTextSelection();
             rememberTouchPointer(event);
             if (event.pointerType === "touch" && this.touchPointers.size >= 2) {
                 if (this.pointerDown) {
@@ -427,13 +428,26 @@ class AppView {
                 this.onModifierKeysChanged();
             }
 
+            // IME composition and AltGraph characters belong to the focused
+            // control. AltGr reports Ctrl+Alt, which could otherwise match an
+            // application binding such as Ctrl+Alt+S.
+            const altGraph = typeof event.getModifierState === "function"
+                && event.getModifierState("AltGraph");
+            if (event.isComposing || event.keyCode === 229 || altGraph) {
+                return;
+            }
+
             // Keep native editing and clipboard shortcuts inside text controls and
             // for selected page text. Otherwise Ctrl+C would copy the canvas
             // selection over text selected in an error or settings window.
+            // Only controls that accept text count: a focused slider or checkbox
+            // must not hand Ctrl+A to the browser's page-wide Select All.
             const activeElement = document.activeElement;
-            const isInputField = activeElement.tagName === 'INPUT' ||
-                activeElement.tagName === 'TEXTAREA' ||
-                activeElement.isContentEditable;
+            const isInputField = AppView.isTextEntryElement(activeElement);
+            const isNonTextInput = !isInputField && activeElement !== null
+                && activeElement.tagName === 'INPUT';
+            const commandModifier = event.ctrlKey || event.metaKey || event.altKey;
+            const functionKey = /^F(?:[1-9]|1[0-2])$/.test(event.key);
             const selection = window.getSelection();
             const hasSelectedText = selection !== null && !selection.isCollapsed
                 && selection.toString().length > 0;
@@ -456,14 +470,33 @@ class AppView {
                 return; // Allow default behavior for text inputs
             }
 
-            event.preventDefault();
-            event.stopPropagation();
-
-            if (this.onKeyPress(event.key)) {
+            // Sliders, checkboxes and buttons keep their own plain keys (arrows,
+            // Space), but still receive application Ctrl/Cmd/Alt shortcuts.
+            if (isNonTextInput && !commandModifier && !functionKey) {
                 return;
             }
 
-            ActionRegistry.dispatch(event);
+            // Plain keys keep being owned by the canvas. Modified combinations and
+            // function keys are cancelled only when the application handles them,
+            // so unassigned browser keys (reload, devtools, find) stay available.
+            const cancelUnhandled = !commandModifier && !functionKey;
+            if (cancelUnhandled) {
+                event.preventDefault();
+            }
+            event.stopPropagation();
+
+            let handled = false;
+            let completed = false;
+            try {
+                handled = this.onKeyPress(event.key) || ActionRegistry.dispatch(event);
+                completed = true;
+            } finally {
+                // A bound but currently disabled action (for example Print with
+                // no document) still owns its combination.
+                if (handled || !completed || ActionRegistry.isShortcutBound(event)) {
+                    event.preventDefault();
+                }
+            }
         });
 
         window.addEventListener('keyup', event => {
@@ -485,6 +518,34 @@ class AppView {
                 this.onModifierKeysChanged();
             }
         });
+    }
+
+    // True for controls that edit text natively. Range, checkbox, button and
+    // similar inputs are focusable but have no text for Ctrl+A/C/X/V to act on.
+    static isTextEntryElement(element) {
+        if (element === null || element === undefined) {
+            return false;
+        }
+        if (element.tagName === 'TEXTAREA' || element.isContentEditable === true) {
+            return true;
+        }
+        if (element.tagName === 'INPUT') {
+            const nonTextTypes = ['button', 'checkbox', 'color', 'file', 'hidden',
+                'image', 'radio', 'range', 'reset', 'submit'];
+            return !nonTextTypes.includes(String(element.type).toLowerCase());
+        }
+        return false;
+    }
+
+    // Pressing the canvas moves attention away from any selected page text.
+    // The canvas is not user-selectable, so the browser would otherwise keep
+    // the old selection and later give it Ctrl+A, Ctrl+C and Ctrl+X.
+    clearPageTextSelection() {
+        const selection = window.getSelection();
+        if (selection !== null && !selection.isCollapsed
+            && !AppView.isTextEntryElement(document.activeElement)) {
+            selection.removeAllRanges();
+        }
     }
 
     isInViewportClientArea(clientX, clientY) {

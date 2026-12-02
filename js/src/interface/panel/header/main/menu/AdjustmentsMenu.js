@@ -17,18 +17,31 @@ class AdjustmentsMenu extends DropMenuItem {
     static ADJUSTMENTS = [
         "autoLevel",
         "desaturateEffect",
+        "blackAndWhitePlusEffect",
         "brightnessAndContrastAdjustment",
+        "colorBalanceEffect",
+        "combinedAdjustmentsEffect",
         "curvesEffect",
         "exposureEffect",
         "highlightsAndShadowsEffect",
         "hueAndSaturationAdjustment",
+        "hueSaturationPlusEffect",
         "invertAlphaEffect",
         "invertColorsEffect",
         "levelsEffect",
         "posterizeAdjustment",
         "sepiaEffect",
-        "temperatureAndTintEffect"
+        "temperatureAndTintEffect",
+        "transparencyEffect"
     ];
+
+    // Icons whose file name is not the snake_case of the action ID.
+    static ICON_KEYS = {
+        combinedAdjustmentsEffect: "bb_combined_adjustments_effect",
+        hueSaturationPlusEffect: "bb_hue_saturation_plus_effect",
+        posterizeAdjustment: "posterize_effect_icon",
+        temperatureAndTintEffect: "bb_temperature_effect"
+    };
 
     constructor() {
         super("menu.layers.adjustments", AdjustmentsMenu.createEntries());
@@ -112,10 +125,12 @@ class AdjustmentsMenu extends DropMenuItem {
 
     static createAdjustment(id, callback = undefined) {
         if (callback === undefined) {
+            let iconKey = AdjustmentsMenu.ICON_KEYS[id];
+            if (iconKey === undefined) {
+                iconKey = id.replace(/([A-Z])/g, match => `_${match.toLowerCase()}`);
+            }
             return ActionRegistry.get("adjustment." + id).createDropEntry()
-                .withIconPathKey(id === "posterizeAdjustment"
-                    ? "posterize_effect_icon"
-                    : id.replace(/([A-Z])/g, match => `_${match.toLowerCase()}`));
+                .withIconPathKey(iconKey);
         }
         return new DropEntry(id, callback)
             .withTranslationKey(id + ".name")

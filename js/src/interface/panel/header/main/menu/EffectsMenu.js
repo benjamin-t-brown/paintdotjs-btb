@@ -16,10 +16,13 @@ class EffectsMenu extends DropMenuItem {
 
     static CATEGORIES = Object.freeze({
         artistic: [
+            "dreamEffect",
             "inkSketchEffect",
             "linocutEffect",
             "mosaicEffect",
             "oilPaintingEffect",
+            "oilPaintingPlusEffect",
+            "pastelEffect",
             "pencilSketchEffect",
             "pointillismEffect",
             "stainedGlassEffect"
@@ -28,6 +31,7 @@ class EffectsMenu extends DropMenuItem {
             "blurEffect",
             "bokehEffect",
             "fragmentEffect",
+            "gaussianBlurPlusEffect",
             "medianBlurEffect",
             "motionBlurEffect",
             "radialBlurEffect",
@@ -54,36 +58,81 @@ class EffectsMenu extends DropMenuItem {
             "twistEffect",
             "wavesEffect"
         ],
+        fill: [
+            "fillFromClipboardEffect",
+            "fillFromFileEffect"
+        ],
         noise: [
             "addNoiseEffect",
             "frostedGlassEffect",
             "medianEffect"
         ],
         object: [
+            "alphaToGrayEffect",
+            "bevelObjectEffect",
             "dropShadowEffect",
+            "featherObjectEffect",
+            "grayToAlphaEffect",
+            "innerShadowObjectEffect",
             "morphologyEffect",
-            "outlineEffect"
+            "objectShadowEffect",
+            "outlineEffect",
+            "outlineObjectEffect",
+            "pasteAlphaEffect"
         ],
         photo: [
             "glowEffect",
+            "landscapeEffect",
+            "levelHorizonEffect",
+            "memeMakerEffect",
+            "photoAdjustmentsEffect",
             "redEyeRemoveEffect",
+            "removeDustEffect",
+            "seamCarvingHorizontalEffect",
+            "seamCarvingVerticalEffect",
             "sharpenEffect",
             "softenPortraitEffect",
             "straightenEffect",
-            "vignetteEffect"
+            "vignetteEffect",
+            "vignettePlusEffect"
         ],
         render: [
             "cloudsEffect",
+            "gridCheckerboardEffect",
             "juliaFractalEffect",
-            "mandelbrotFractalEffect"
+            "mandelbrotFractalEffect",
+            "polygonStarsEffect",
+            "dimensionsEffect",
+            "flamesEffect",
+            "hsvGradientsEffect",
+            "calendarEffect",
+            "chartEffect"
+        ],
+        selection: [
+            "outlineSelectionEffect",
+            "blurSelectionEdgeEffect",
+            "featherSelectionEffect",
+            "bevelSelectionEffect",
+            "innerShadowSelectionEffect"
         ],
         stylize: [
             "edgeDetectEffect",
             "embossEffect",
+            "floydSteinbergDitheringEffect",
             "halftoneEffect",
             "reliefEffect"
+        ],
+        textFormations: [
+            "outlinedGradientTextEffect",
+            "creativeTextProEffect"
         ]
     });
+
+    // Built-in effects listed at the root of the menu, after the submenus.
+    static ROOT_EFFECTS = Object.freeze([
+        "flipHorizontalEffect",
+        "flipVerticalEffect"
+    ]);
 
     constructor() {
         const effectEntries = EffectsMenu.createEffectEntries();
@@ -148,25 +197,30 @@ class EffectsMenu extends DropMenuItem {
         categories.sort((left, right) => EffectsMenu.compareNames(left.label, right.label));
 
         const entries = categories.map(category => category.entry);
-        const rootEffects = pluginEffects.get("root") || [];
-        if (rootEffects.length !== 0) {
+        // Root entries: built-ins and root plugin effects are sorted together.
+        let rootEntries = EffectsMenu.ROOT_EFFECTS.map(id => EffectsMenu.createBuiltInEntry(id));
+        rootEntries.push(...EffectsMenu.createPluginEntries(pluginEffects.get("root") || []));
+        if (rootEntries.length !== 0) {
+            rootEntries.sort((left, right) => EffectsMenu.compareNames(left.getText(), right.getText()));
             entries.push(new VerticalSeparator());
-            entries.push(...EffectsMenu.createPluginEntries(rootEffects));
+            entries.push(...rootEntries);
         }
         return entries;
     }
 
+    static createBuiltInEntry(id) {
+        let actionId = "menu.effects." + id;
+        let action = ActionRegistry.get(actionId);
+        if (action === null) {
+            throw new Error("Missing effect action: " + actionId);
+        }
+        return action.createDropEntry()
+            .withTranslationKey(id + ".name")
+            .withIconPathKey(BitmapEffectEngine.EFFECTS[id].icon.replace(/\.png$/, ""));
+    }
+
     static createCategory(category, effectIds, pluginEffects = []) {
-        const entries = effectIds.map(id => {
-            const actionId = "menu.effects." + id;
-            const action = ActionRegistry.get(actionId);
-            if (action === null) {
-                throw new Error("Missing effect action: " + actionId);
-            }
-            return action.createDropEntry()
-                .withTranslationKey(id + ".name")
-                .withIconPathKey(BitmapEffectEngine.EFFECTS[id].icon.replace(/\.png$/, ""));
-        });
+        const entries = effectIds.map(id => EffectsMenu.createBuiltInEntry(id));
         entries.push(...EffectsMenu.createPluginEntries(pluginEffects));
         entries.sort((left, right) => EffectsMenu.compareNames(left.getText(), right.getText()));
         return new SubmenuDropEntry("effects." + category + ".submenu", entries)

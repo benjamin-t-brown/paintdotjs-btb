@@ -24,7 +24,7 @@ xvfb-run -a ./node_modules/.bin/electron . \
   --remote-debugging-port=9333
 ```
 
-- Record the terminal session and exact temporary profile path for cleanup. Use a free debugging port if 9333 is occupied; never attach to or stop another agent's or the user's instance.
+- Record the terminal session, Electron PID, debugging port, and exact temporary profile path for cleanup. Use a free debugging port if 9333 is occupied.
 - `--ozone-platform=x11` keeps Electron on Xvfb; without it, Electron may select Wayland and show the test window on the user's desktop.
 - The temporary profile isolates settings, caches, and Electron's single-instance lock from the user's normal app. Xvfb keeps the test window off their desktop.
 - Wait for the DevTools listening message, then query `http://127.0.0.1:9333/json`. Select the page with the expected app URL (normally `paintjs://app/index.html`) and connect to its `webSocketDebuggerUrl` using Chrome DevTools Protocol (CDP).
@@ -42,7 +42,7 @@ xvfb-run -a ./node_modules/.bin/electron . \
 
 ### Finish
 
-- Stop only the test process launched for this task, then remove only its recorded temporary profile and harness files. Do not use broad process-kill or cleanup commands.
+- After development, testing, or review, close every isolated Electron instance you launched, including when a check fails or is cancelled. Stop any remaining helpers or local servers that belong to those sessions, confirm they exited, and remove the recorded temporary profiles and harness files. Use the recorded session or process identity to keep cleanup scoped to your runs.
 - Run relevant regression checks and the repository build/checks before reporting a fix. Report any remaining test limitations; a successful build alone does not verify interaction behavior.
 
 ## Control flow

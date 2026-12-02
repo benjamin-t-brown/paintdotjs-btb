@@ -31,6 +31,9 @@
         "false": "Overwrite",
         "true": "Normal Blending"
     },
+    "alphaToGrayEffect": {
+        "name": "Switch Alpha to Gray"
+    },
     "anchorEdge": {
         "bottom": "Bottom",
         "bottomLeft": "Bottom Left",
@@ -101,6 +104,9 @@
         "opacityLabel": {
             "text": "Opacity"
         }
+    },
+    "blackAndWhitePlusEffect": {
+        "name": "Black and White+"
     },
     "blockArrowShape": {
         "name": "Arrow"
@@ -285,6 +291,9 @@
         },
         "name": "Clouds"
     },
+    "colorBalanceEffect": {
+        "name": "Color Balance"
+    },
     "colorDisplayWidget": {
         "swapIconBox": {
             "toolTipText": "Swap colors\r\nShortcut key: X"
@@ -401,6 +410,9 @@
     "colorTransferMode": {
         "luminosity": "Luminosity",
         "rgb": "RGB"
+    },
+    "combinedAdjustmentsEffect": {
+        "name": "Combined Adjustments"
     },
     "commonAction": {
         "copy": "Copy",
@@ -637,6 +649,9 @@
     "diamondShape": {
         "name": "Diamond"
     },
+    "dimensionsEffect": {
+        "name": "Dimensions"
+    },
     "documentWorkspace": {
         "deleteLayerButtonClicked": {
             "confirmation": "Delete layer?",
@@ -716,6 +731,12 @@
             },
             "title": "Drag and Drop"
         }
+    },
+    "dreamEffect": {
+        "name": "Dream"
+    },
+    "gaussianBlurPlusEffect": {
+        "name": "Gaussian Blur+"
     },
     "dropShadowEffect": {
         "angle": {
@@ -842,6 +863,11 @@
                 "configurable": "{0}..."
             }
         },
+        "fill": {
+            "submenu": {
+                "name": "Fill"
+            }
+        },
         "noise": {
             "submenu": {
                 "name": "Noise"
@@ -871,9 +897,19 @@
         "repeatMenuItem": {
             "format": "Repeat {0}"
         },
+        "selection": {
+            "submenu": {
+                "name": "Selection"
+            }
+        },
         "stylize": {
             "submenu": {
                 "name": "Stylize"
+            }
+        },
+        "textFormations": {
+            "submenu": {
+                "name": "Text Formations"
             }
         }
     },
@@ -1011,10 +1047,87 @@
     "flipDocumentVerticalAction": {
         "name": "Flip Vertical (all)"
     },
+    "flamesEffect": {
+        "name": "Flames"
+    },
+    "hsvGradientsEffect": {
+        "name": "HSV Gradients"
+    },
+    "calendarEffect": {
+        "name": "Calendar"
+    },
+    "chartEffect": {
+        "name": "Chart or Graph",
+        "title": "Title:",
+        "type": "Type:",
+        "typeArea": "Area",
+        "typeBar": "Bar",
+        "typeBubble": "Bubble",
+        "typeColumn": "Column",
+        "typeDoughnut": "Doughnut",
+        "typeFastLine": "Fast Line",
+        "typeFastPoint": "Fast Point",
+        "typeFunnel": "Funnel",
+        "typeLine": "Line",
+        "typePie": "Pie",
+        "typePoint": "Point",
+        "typePolar": "Polar",
+        "typePyramid": "Pyramid",
+        "typeRadar": "Radar",
+        "typeRange": "Range",
+        "typeSpline": "Spline",
+        "typeSplineArea": "Spline Area",
+        "typeSplineRange": "Spline Range",
+        "typeStepLine": "Step Line",
+        "threeD": "3D",
+        "explode": "Explode:",
+        "addPoint": "Add point",
+        "pointName": "Name",
+        "pointValueHeader": "Value",
+        "key": "Key",
+        "xAxis": "X-Axis:",
+        "yAxis": "Y-Axis:",
+        "data": "Chart data",
+        "addSeries": "Add series",
+        "removeSeries": "Remove series",
+        "addColumn": "Add column",
+        "removeColumn": "Remove column",
+        "seriesName": "Series name",
+        "seriesColor": "Series color",
+        "columnName": "Column name",
+        "pointValue": "{0}, {1}",
+        "invalidNumber": "\"{0}\" is not a number. The value was not changed.",
+        "emptyValue": "A value cannot be removed once it is entered. The value was not changed.",
+        "emptyName": "A name cannot be empty. The name was not changed.",
+        "lastSeries": "The chart needs at least one series.",
+        "lastColumn": "The chart needs at least one column.",
+        "limit": "The chart cannot have more series or columns."
+    },
+    "outlinedGradientTextEffect": {
+        "name": "Outlined / Gradient text"
+    },
+    "creativeTextProEffect": {
+        "name": "Creative Text Pro"
+    },
+    "fillFromClipboardEffect": {
+        "name": "Fill from Clipboard",
+        "noImage": "The clipboard does not contain an image (or reading it was denied). The effect will leave the image unchanged."
+    },
+    "fillFromFileEffect": {
+        "name": "Fill from File",
+        "noFile": "No image file chosen. The effect will leave the image unchanged.",
+        "invalidFile": "That file could not be read as an image. The previous choice is kept."
+    },
+    "flipHorizontalEffect": {
+        "name": "Flip Horizontal"
+    },
     "flipLayerHorizontalAction": {
         "name": "Flip Horizontal"
     },
     "flipLayerVerticalAction": {
+        "name": "Flip Vertical"
+    },
+    "flipVerticalEffect": {
         "name": "Flip Vertical"
     },
     "floodFillToolBase": {
@@ -1027,6 +1140,9 @@
     "floodMode": {
         "global": "Global",
         "local": "Contiguous"
+    },
+    "floydSteinbergDitheringEffect": {
+        "name": "Floyd-Steinberg Dithering"
     },
     "folderChooserControl": {
         "selectFolder": "Select Folder"
@@ -1206,6 +1322,12 @@
         "spiral": "Spiral (Clockwise)",
         "spiralCounterClockwise": "Spiral (Counter Clockwise)"
     },
+    "grayToAlphaEffect": {
+        "name": "Switch Gray to Alpha"
+    },
+    "gridCheckerboardEffect": {
+        "name": "Grid / Checkerboard"
+    },
     "hatchStyle": {
         "backwardDiagonal": "Backward Diagonal",
         "cross": "Cross",
@@ -1322,6 +1444,9 @@
         "amount2Label": "Saturation",
         "amount3Label": "Lightness",
         "name": "Hue / Saturation"
+    },
+    "hueSaturationPlusEffect": {
+        "name": "Hue/Saturation+"
     },
     "importFromFileAction": {
         "askForCanvasResize": {
@@ -1672,6 +1797,20 @@
             "plural": "Pixels",
             "ratio": "pixels"
         }
+    },
+    "levelHorizonEffect": {
+        "name": "Level Horizon/Plumb Bob"
+    },
+    "memeMakerEffect": {
+        "name": "Meme Maker"
+    },
+    "seamCarvingHorizontalEffect": {
+        "name": "Seam Carving - Horizontal",
+        "selectionNotice": "Note: This effect is not designed to work with selections.\nPress Ctrl-D to deselect before running this effect."
+    },
+    "seamCarvingVerticalEffect": {
+        "name": "Seam Carving - Vertical",
+        "selectionNotice": "Note: This effect is not designed to work with selections.\nPress Ctrl-D to deselect before running this effect."
     },
     "medianBlurEffect": {
         "name": "Median Blur",
@@ -2195,6 +2334,9 @@
         },
         "name": "Oil Painting"
     },
+    "oilPaintingPlusEffect": {
+        "name": "Oil Painting+"
+    },
     "openImageAction": {
         "name": "Open Image"
     },
@@ -2204,6 +2346,49 @@
             "thicknessLabel": "Thickness"
         },
         "name": "Outline"
+    },
+    "bevelObjectEffect": {
+        "name": "Bevel Object",
+        "noObjectsNotice": "Note: This effect is designed to work with \"objects\".\nObjects are defined as a group of nontransparent pixels\nsurrounded by transparent pixels.\nError: No objects detected on this layer."
+    },
+    "featherObjectEffect": {
+        "name": "Feather Object Pro",
+        "noObjectsNotice": "Note: This effect is designed to work with \"objects\".\nObjects are defined as a group of nontransparent pixels\nsurrounded by transparent pixels.\nError: No objects detected on this layer."
+    },
+    "innerShadowObjectEffect": {
+        "name": "Inner Shadow",
+        "noObjectsNotice": "Note: This effect is designed to work with \"objects\".\nObjects are defined as a group of nontransparent pixels\nsurrounded by transparent pixels.\nError: No objects detected on this layer."
+    },
+    "objectShadowEffect": {
+        "name": "Object Shadow Pro",
+        "noObjectsNotice": "Note: This effect is designed to work with \"objects\".\nObjects are defined as a group of nontransparent pixels\nsurrounded by transparent pixels.\nError: No objects detected on this layer."
+    },
+    "outlineObjectEffect": {
+        "name": "Outline Object",
+        "noObjectsNotice": "Note: This effect is designed to work with \"objects\".\nObjects are defined as a group of nontransparent pixels\nsurrounded by transparent pixels.\nError: No objects detected on this layer."
+    },
+    "pasteAlphaEffect": {
+        "name": "Paste Alpha",
+        "noImage": "The clipboard does not contain an image (or reading it was denied). Paste Alpha will not change the image."
+    },
+    "blurSelectionEdgeEffect": {
+        "name": "Blur Selection Edge"
+    },
+    "bevelSelectionEffect": {
+        "name": "Bevel Selection",
+        "fullSelectionNotice": "Note: This effect is designed to work with selections.\nSelect the area you wish to modify before running this\neffect. The change follows along the \"marching ants\"\nselection.\nWarning: Entire canvas selected."
+    },
+    "innerShadowSelectionEffect": {
+        "name": "Inner Shadow",
+        "fullSelectionNotice": "Note: This effect is designed to work with selections.\nSelect the area you wish to modify before running this\neffect. The change follows along the \"marching ants\"\nselection.\nWarning: Entire canvas selected."
+    },
+    "featherSelectionEffect": {
+        "name": "Feather Selection Pro",
+        "fullSelectionNotice": "Note: This effect is designed to work with selections.\nSelect the area you wish to modify before running this\neffect. The change follows along the \"marching ants\"\nselection.\nError: Entire canvas selected."
+    },
+    "outlineSelectionEffect": {
+        "name": "Outline Selection",
+        "fullSelectionNotice": "Note: This effect is designed to work with selections.\nSelect the area you wish to modify before running this\neffect. The change follows along the \"marching ants\"\nselection.\nWarning: Entire canvas selected."
     },
     "paintBrushTool": {
         "helpText": "Left click to draw with primary color, right click to draw with secondary color.",
@@ -2239,6 +2424,9 @@
         "question": {
             "expandCanvas": "The image being pasted is larger than the image canvas.\r\nExpand canvas to fit pasted image?"
         }
+    },
+    "pastelEffect": {
+        "name": "Pastel"
     },
     "pasteInToNewImageAction": {
         "error": {
@@ -2415,6 +2603,9 @@
         },
         "name": "Polar Inversion"
     },
+    "polygonStarsEffect": {
+        "name": "Polygon / Stars"
+    },
     "posterizeAdjustment": {
         "configDialog": {
             "alphaLevels": {
@@ -2512,8 +2703,17 @@
             "displayName": "Strength"
         }
     },
+    "landscapeEffect": {
+        "name": "Landscape"
+    },
+    "photoAdjustmentsEffect": {
+        "name": "Combined Adjustments"
+    },
     "reduceNoiseEffect": {
         "name": "Reduce Noise"
+    },
+    "removeDustEffect": {
+        "name": "Remove Dust"
     },
     "reliefEffect": {
         "name": "Relief"
@@ -3425,7 +3625,7 @@
         }
     },
     "temperatureAndTintEffect": {
-        "name": "Temperature / Tint",
+        "name": "Temperature/Tint",
         "temperature": {
             "displayName": "Temperature"
         },
@@ -3782,6 +3982,9 @@
             }
         }
     },
+    "transparencyEffect": {
+        "name": "Transparency"
+    },
     "trapezoidShape": {
         "name": "Trapezoid"
     },
@@ -3974,6 +4177,9 @@
             "radiusLabel": "Radius"
         },
         "name": "Vignette"
+    },
+    "vignettePlusEffect": {
+        "name": "Vignette+"
     },
     "warnAboutFlattening": {
         "cancelTB": {

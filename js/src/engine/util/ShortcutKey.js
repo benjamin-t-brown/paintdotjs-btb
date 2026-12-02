@@ -158,6 +158,17 @@ class ShortcutKey {
             && event.code.startsWith("Key")) {
             return event.code.slice(3);
         }
+        // On non-Latin layouts (for example Cyrillic) Ctrl/Cmd+A reports the
+        // layout's letter, not "a". Command shortcuts use the physical letter
+        // or digit key then, as browsers do for their own shortcuts.
+        if ((event.ctrlKey || event.metaKey) && !event.altKey
+            && typeof event.key === "string" && event.key.length === 1
+            && !/^[A-Za-z0-9]$/.test(event.key) && typeof event.code === "string") {
+            const physical = /^Key([A-Z])$/.exec(event.code) || /^Digit([0-9])$/.exec(event.code);
+            if (physical !== null && /^[^\x00-\x7f]$/.test(event.key)) {
+                return physical[1];
+            }
+        }
         return ShortcutKey.normalizeKey(event.key);
     }
 
