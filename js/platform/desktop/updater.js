@@ -30,8 +30,12 @@ function isManagedInstall() {
     return process.env.PAINTDOTJS_MANAGED_INSTALL === '1';
 }
 
+function isPortable() {
+    return process.platform === 'win32' && Boolean(process.env.PORTABLE_EXECUTABLE_FILE);
+}
+
 function updatesSupported() {
-    return app.isPackaged && !isManagedInstall();
+    return app.isPackaged && !isManagedInstall() && !isPortable();
 }
 
 function isNewerVersion(candidate, current) {
@@ -75,6 +79,10 @@ function initializeUpdater(mainWindow) {
         send('development');
         return;
     }
+    if (isPortable()) {
+        send('portable');
+        return;
+    }
     if (isManagedInstall()) {
         send('managed');
         setTimeout(() => void checkManagedUpdate().catch(() => send('managed')), 10_000);
@@ -94,6 +102,9 @@ function initializeUpdater(mainWindow) {
 async function checkForUpdates() {
     if (!app.isPackaged) {
         return {supported: false, managed: false};
+    }
+    if (isPortable()) {
+        return {supported: false, managed: false, portable: true};
     }
     if (isManagedInstall()) {
         return checkManagedUpdate();
