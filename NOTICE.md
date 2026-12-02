@@ -4,6 +4,9 @@ paint.js is an unofficial JavaScript port of Paint.NET 3.36.7. The JavaScript po
 port-specific changes have been developed and maintained by
 [LabyStudio](https://github.com/LabyStudio).
 
+paint.js BTB is an independent fork maintained and distributed by
+[Benjamin Brown](https://github.com/benjamin-t-brown).
+
 The original Paint.NET source is Copyright (C) dotPDN LLC, Rick Brewster, and contributors.
 Paint.NET was created by Rick Brewster. The paint.js interface design and behavior target Paint.NET
 5.2+.
