@@ -102,6 +102,12 @@ class BitmapEffectAction extends DocumentWorkspaceAction {
             : null;
 
         const app = documentWorkspace.getApp();
+        const tool = app.getActiveTool();
+        if (app.getActiveDocumentWorkspace() === documentWorkspace && tool instanceof MoveTool && tool.context.lifted) {
+            // Commit floating pixels before the effect snapshots the layer. The
+            // move tool can otherwise redraw its preview over the result.
+            DocumentIO.finishActiveTool();
+        }
         const layerIndex = documentWorkspace.getActiveLayerIndex();
         const surface = layer.getSurface();
         const source = surface.context.getImageData(0, 0, surface.getWidth(), surface.getHeight());
