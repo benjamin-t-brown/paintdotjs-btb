@@ -86,6 +86,11 @@ class SettingsKeyboardEntry extends SettingsEntry {
             input.onkeydown = event => {
                 event.preventDefault();
                 event.stopPropagation();
+                // IME composition and dead keys are not shortcut keys.
+                if (event.isComposing || event.key === "Process" || event.key === "Dead"
+                    || event.key === "Unidentified") {
+                    return;
+                }
                 if (event.key === "Escape") {
                     return input.blur();
                 }

@@ -17,7 +17,7 @@ import uuid
 import supervise as worker
 from common import (QUEUE, ROOT, RUNS, STATUSES, STOP, RepositoryLease, atomic_json, capture, claude_command,
                     claude_env, content_fingerprint, control_hashes, git, instructions, load_registry, model_settings,
-                    refresh_status, run_tree, structured_result, tool, utc)
+                    print_status, refresh_status, run_tree, structured_result, tool, utc)
 
 
 def obj(properties):
@@ -36,7 +36,8 @@ TASK = obj({'id': TEXT, 'title': TEXT, 'kind': {'enum': ['extension', 'shortcut'
             'acceptance': {'type': 'array', 'items': TEXT, 'minItems': 1}, 'depends_on': STRINGS})
 PLAN = obj({'decision': {'enum': ['task', 'blocked']}, 'reason': TEXT,
             'task': {'anyOf': [TASK, {'type': 'null'}]}})
-REVIEW = obj({'decision': {'enum': ['accept', 'revise', 'blocked']}, 'reason': TEXT, 'checks': CHECKS})
+REVIEW = obj({'decision': {'enum': ['accept', 'revise', 'blocked']}, 'reason': TEXT,
+              'checks': CHECKS, 'warnings': STRINGS})
 DONE_SUMMARY_FIELDS = ('id', 'title', 'kind', 'status', 'depends_on', 'accepted_at', 'production_files')
 
 
@@ -217,9 +218,11 @@ ROLE_TEXT = {
         'You may rerun a worker probe with `node tools/agent_control/smoke.cjs --probe tests/smoke/<file> '
         '--out build/review/<task-id>` and view its screenshots. Also check AGENTS.md style rules, that no '
         'unrelated behavior changed, and that the change is reachable from the UI. Decide accept only if '
-        'every criterion passes with evidence (existing repo-relative files, e.g. source files, the '
-        'report, screenshots under build/). Use revise with a specific, actionable reason the worker can '
-        'fix; use blocked only for missing access or a decision only the user can make. Copy each '
+        'every criterion passes with evidence. Each checks[].evidence[].path must be an existing '
+        'repo-relative file, never a directory. For a smoke rerun cite its console.log or an exact screenshot '
+        'filename, rather than the output directory. Use revise with a specific, actionable reason the worker can '
+        'fix; use blocked only for missing access or a decision only the user can make. For an accepted '
+        'change, list remaining limitations or follow-up suggestions in warnings, or return an empty list. Copy each '
         'checks[].criterion verbatim from the schema enum.'),
 }
 
@@ -261,6 +264,13 @@ class Controller:
         self.state['events'].append(event)
         atomic_json(self.run_dir / 'result.json', self.state)
         print(json.dumps(event), flush=True)
+        if phase == 'accepted':
+            warnings = details['warnings']
+            summary = f'{details["task"]} | ' + (' | '.join(warnings) if warnings else 'Review accepted')
+            print_status('warning' if warnings else 'passed', summary)
+        elif phase in ('blocked', 'retry_queued', 'review_evidence_retry'):
+            print_status('blocked' if phase == 'blocked' else 'warning',
+                         f'{details["task"]} | {details["reason"]}')
 
     def phase_directory(self, phase):
         path = self.run_dir / f'{self.state["cycles"]:04d}-{phase}-{uuid.uuid4().hex[:6]}'
@@ -338,12 +348,23 @@ class Controller:
                    'report': f'docs/scratch/{task["id"]}.md'}
         answer = self.ask('review', payload, REVIEW, task['acceptance'])
         if answer['decision'] == 'accept':
+            try:
+                require_checks(answer['checks'], task['acceptance'])
+            except ValueError as error:
+                # Give the reviewer one chance to correct the invalid acceptance evidence.
+                self.event('review_evidence_retry', task=task['id'], reason=str(error))
+                payload.update(previous_review=answer, review_validation_error=str(error),
+                               correction_request='Check the previous review and return a corrected decision. '
+                               'Cite individual existing files for each evidence entry. '
+                               'Use the actual console.log or screenshot path for a probe rerun.')
+                answer = self.ask('review', payload, REVIEW, task['acceptance'])
+        if answer['decision'] == 'accept':
             require_checks(answer['checks'], task['acceptance'])
             task.update(status='done', review=answer, accepted_at=utc(), accepted_verification=verification)
             task.pop('last_failure', None)
             self.state['completed_tasks'].append(task['id'])
             self.save()
-            self.event('accepted', task=task['id'])
+            self.event('accepted', task=task['id'], warnings=answer['warnings'])
             if task.get('stop_after_review') is True:
                 raise StopLoop('milestone_reached', f'Accepted {task["id"]}; stopped at the requested boundary')
         elif answer['decision'] == 'revise':
@@ -359,7 +380,7 @@ class Controller:
         if task.get('loop_attempts', 0) >= self.args.max_attempts:
             task.update(status='blocked', blocker='Attempt limit: ' + reason)
             self.save()
-            self.event('blocked', task=task['id'], reason='attempt limit')
+            self.event('blocked', task=task['id'], reason=task['blocker'])
             return
         task['status'] = 'ready'
         self.save()
@@ -369,6 +390,7 @@ class Controller:
         if task.get('loop_attempts', 0) >= self.args.max_attempts:
             task.update(status='blocked', blocker='Attempt limit reached')
             self.save()
+            self.event('blocked', task=task['id'], reason=task['blocker'])
             return
         remaining = (self.deadline - time.monotonic()) / 60 if self.deadline != float('inf') else self.args.minutes
         minutes = int(min(self.args.minutes, remaining))
@@ -396,6 +418,8 @@ class Controller:
             raise StopLoop('cancelled', 'Worker cancelled')
         if result['status'] == 'interrupted':
             raise StopLoop('interrupted', 'Worker timed out or was interrupted; inspect ' + task.get('last_run', 'logs'))
+        if result['status'] == 'blocked':
+            self.event('blocked', task=task['id'], reason=task.get('blocker') or 'Worker blocked; inspect logs')
         # A blocked task stays blocked for the lead; independent tasks continue.
 
     def plan(self):
@@ -465,16 +489,26 @@ def main(argv=None):
                                                for role in ('worker', 'planner', 'reviewer')}}, indent=2))
         return 0
     if STOP.exists():
-        raise RuntimeError(f'Remove the cancellation file after review: {STOP}')
+        print_status('warning', f'Remove the cancellation file after review: {STOP}', stream=sys.stderr)
+        return 2
     if git('status', '--porcelain') and not args.allow_dirty:
         raise RuntimeError('Review existing changes and use --allow-dirty to preserve them alongside this run')
     with RepositoryLease(ROOT) as lease:
         run_dir = RUNS / ('loop-' + time.strftime('%Y%m%dT%H%M%S') + '-' + uuid.uuid4().hex[:6])
         run_dir.mkdir(parents=True)
         result = Controller(args, registry, lease, run_dir).run()
-    print(f'Run duration: {result["elapsed"]} | Status: {result["status"]} | {result.get("reason", "")} | '
-          f'Tasks completed this run: {len(result["completed_tasks"])} | Logs: {run_dir.relative_to(ROOT)}',
-          flush=True)
+    blocked = sum(event['phase'] == 'blocked' for event in result['events'])
+    warnings = sum(len(event.get('warnings', [])) for event in result['events'])
+    completed = len(result['completed_tasks'])
+    if result['status'] == 'blocked' or blocked:
+        outcome = 'blocked'
+    elif warnings or not completed or result['status'] not in ('queue_empty', 'milestone_reached'):
+        outcome = 'warning'
+    else:
+        outcome = 'passed'
+    print_status(outcome, f'Run duration: {result["elapsed"]} | Status: {result["status"]} | '
+                 f'{result.get("reason", "")} | Tasks completed this run: {completed} | '
+                 f'Blocked: {blocked} | Review warnings: {warnings} | Logs: {run_dir.relative_to(ROOT)}')
     return 0 if result['status'] in ('queue_empty', 'milestone_reached') else 1
 
 
@@ -482,5 +516,5 @@ if __name__ == '__main__':
     try:
         sys.exit(main())
     except (OSError, RuntimeError, ValueError) as error:
-        print(f'CONTINUOUS RUN REFUSED: {error}', file=sys.stderr)
+        print_status('blocked', f'CONTINUOUS RUN REFUSED: {error}', stream=sys.stderr)
         sys.exit(2)

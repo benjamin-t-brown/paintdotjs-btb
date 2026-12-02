@@ -119,26 +119,61 @@ class EffectConfigDialog {
                 const readOnlyItems = [];
                 const refreshReadOnly = () => {
                     for (const {control, element} of readOnlyItems) {
-                        const readOnly = values[control.readOnlyUnless.key] !== control.readOnlyUnless.value;
+                        let readOnly;
+                        if (control.readOnlyUnlessAny) {
+                            readOnly = !control.readOnlyUnlessAny.some(pair => values[pair.key] === pair.value);
+                        } else if (control.readOnlyWhen) {
+                            readOnly = values[control.readOnlyWhen.key] === control.readOnlyWhen.value;
+                        } else {
+                            readOnly = values[control.readOnlyUnless.key] !== control.readOnlyUnless.value;
+                        }
                         element.classList.toggle("effect-config-readonly", readOnly);
-                        for (const input of element.querySelectorAll("input, select, button")) {
+                        for (const input of element.querySelectorAll("input, select, button, textarea")) {
                             input.disabled = readOnly;
                         }
                     }
                 };
+                // Vector controls show the other endpoint too, so they redraw
+                // whenever any control changes.
+                const redrawItems = [];
                 const notifyAndRefresh = immediate => {
                     refreshReadOnly();
+                    for (const redraw of redrawItems) {
+                        redraw();
+                    }
                     notify(immediate);
                 };
                 for (const control of options.controls) {
-                    const item = this.createGenericControl(control, values, notifyAndRefresh);
+                    const item = this.createGenericControl(control, values, notifyAndRefresh, options.acquired, options);
+                    if (item.redraw) {
+                        redrawItems.push(item.redraw);
+                    }
                     content.appendChild(item.element);
+                    // Source note: a control may show text derived from the layer
+                    const sourceNotice = typeof control.sourceNotice === "function" && options.source
+                        ? control.sourceNotice(options.source)
+                        : null;
+                    if (sourceNotice) {
+                        const note = document.createElement("p");
+                        note.className = "effect-config-notice effect-config-source-notice";
+                        note.style.whiteSpace = "pre-line";
+                        note.textContent = sourceNotice;
+                        content.appendChild(note);
+                    }
                     setters.set(control.key, item.setValue);
-                    if (control.readOnlyUnless) {
+                    if (control.readOnlyUnless || control.readOnlyWhen || control.readOnlyUnlessAny) {
                         readOnlyItems.push({control, element: item.element});
                     }
                 }
                 refreshReadOnly();
+                // Notice
+                if (options.notice) {
+                    const notice = document.createElement("p");
+                    notice.className = "effect-config-notice";
+                    notice.style.whiteSpace = "pre-line";
+                    notice.textContent = options.notice;
+                    content.appendChild(notice);
+                }
             }
 
             const {element: footer, cancel} = this.createFooter(specialized, enabled => {
@@ -186,7 +221,13 @@ class EffectConfigDialog {
         });
     }
 
-    static createGenericControl(control, values, notify) {
+    static createGenericControl(control, values, notify, acquired = null, options = {}) {
+        if (control.type === "file") {
+            return this.createFileChooser(control, values, notify, acquired);
+        }
+        if (control.type === "vector") {
+            return this.createVectorControl(control, values, notify, options);
+        }
         if (control.type === "color" || control.type === "text") {
             let label = document.createElement("label");
             label.className = "effect-config-row";
@@ -197,9 +238,14 @@ class EffectConfigDialog {
                 if (control.label) {
                     label.appendChild(caption);
                 }
-                input = document.createElement("input");
-                input.type = control.type;
-                input.maxLength = 4096;
+                if (control.type === "text" && control.multiline) {
+                    input = document.createElement("textarea");
+                    input.rows = 3;
+                } else {
+                    input = document.createElement("input");
+                    input.type = control.type;
+                }
+                input.maxLength = control.maxLength || 4096;
                 input.value = values[control.key];
                 input.oninput = () => {
                     values[control.key] = input.value;
@@ -211,6 +257,24 @@ class EffectConfigDialog {
         }
         if (control.type === "curve") {
             return this.createCurveEditor(control, values, notify);
+        }
+
+        if (control.type === "randomize") {
+            const row = document.createElement("section");
+            row.className = "effect-config-row effect-config-randomize-row";
+            {
+                // Button; each press picks a new random value
+                const button = document.createElement("button");
+                button.type = "button";
+                button.textContent = control.label;
+                button.onclick = () => {
+                    values[control.key] = BitmapEffectEngine.pickRandomValue(
+                        control.min, control.max, values[control.key]);
+                    notify(true);
+                };
+                row.appendChild(button);
+            }
+            return {element: row, setValue: value => { values[control.key] = value; }};
         }
 
         if (control.type === "select") {
@@ -320,6 +384,157 @@ class EffectConfigDialog {
             row.appendChild(controls);
         }
         return {element: row, setValue};
+    }
+
+    // A point in -1..1 on both axes (Level Horizon's endpoints): a thumbnail
+    // of the selection bounds with a movable "+" and X / Y sliders for fine
+    // control. The value is [x, y]; the pair partner (control.partner) is
+    // shown in the thumbnail as the other end of the line.
+    static createVectorControl(control, values, notify, options) {
+        const row = document.createElement("section");
+        row.className = "effect-config-row effect-config-vector-row";
+        row.dataset.vectorKey = control.key;
+        const axes = {x: values[control.key][0], y: values[control.key][1]};
+        const axisSetters = new Map();
+        let picker = null;
+        const commit = immediate => {
+            values[control.key] = [axes.x, axes.y];
+            picker.draw();
+            notify(immediate);
+        };
+        {
+            // Label
+            if (control.label) {
+                const label = document.createElement("label");
+                label.textContent = control.label;
+                row.appendChild(label);
+            }
+
+            // Thumbnail with the endpoints
+            const bounds = options.selectionBounds
+                || {x: 0, y: 0, width: options.source ? options.source.width : 1,
+                    height: options.source ? options.source.height : 1};
+            const otherKey = control.key === "start" ? "end" : "start";
+            picker = new VectorPicker(
+                options.source || null, bounds,
+                () => values[control.key],
+                () => Array.isArray(values[otherKey]) ? values[otherKey] : null,
+                (x, y) => {
+                    axisSetters.get("x")(x);
+                    axisSetters.get("y")(y);
+                    commit(true);
+                }
+            );
+            row.appendChild(picker.buildElement());
+
+            // X and Y sliders
+            const sliders = document.createElement("section");
+            sliders.className = "effect-config-vector-axes";
+            {
+                for (const [index, axis] of ["x", "y"].entries()) {
+                    const item = this.createGenericControl({
+                        type: "range", key: axis, label: axis.toUpperCase(),
+                        min: control.min, max: control.max, step: control.step,
+                        defaultValue: control.defaultValue[index]
+                    }, axes, commit);
+                    axisSetters.set(axis, item.setValue);
+                    sliders.appendChild(item.element);
+                }
+            }
+            row.appendChild(sliders);
+
+            // Hint
+            if (control.hint) {
+                const hint = document.createElement("p");
+                hint.className = "effect-config-notice";
+                hint.textContent = control.hint;
+                row.appendChild(hint);
+            }
+        }
+        return {
+            element: row,
+            setValue: value => {
+                axisSetters.get("x")(value[0]);
+                axisSetters.get("y")(value[1]);
+                values[control.key] = [axes.x, axes.y];
+                picker.draw();
+            },
+            redraw: () => picker.draw()
+        };
+    }
+
+    // A Browse button, the chosen file's name and a status line. control.load(file)
+    // decodes the picked file and resolves true when it was usable; a cancelled
+    // picker or an unreadable file leaves the previous choice (and the
+    // preview) as it was.
+    static createFileChooser(control, values, notify, acquired) {
+        const row = document.createElement("section");
+        row.className = "effect-config-row effect-config-file-row";
+        let status = null;
+        let name = null;
+        const showStatus = invalid => {
+            const key = invalid ? control.notices.invalid : control.notices.empty;
+            status.textContent = invalid || !values[control.key] ? i18n(key) : "";
+            status.hidden = status.textContent === "";
+            name.textContent = values[control.key] || "";
+        };
+        values[control.key] = acquired && acquired.name ? acquired.name : "";
+        {
+            // Label
+            if (control.label) {
+                const label = document.createElement("label");
+                label.textContent = control.label;
+                row.appendChild(label);
+            }
+
+            // Browse button and file name
+            const chooser = document.createElement("div");
+            {
+                const browse = document.createElement("button");
+                browse.type = "button";
+                browse.textContent = "Browse...";
+                browse.className = "effect-config-file-browse";
+                browse.onclick = () => {
+                    const input = document.createElement("input");
+                    input.type = "file";
+                    input.accept = control.accept;
+                    input.onchange = async () => {
+                        const file = input.files && input.files[0];
+                        if (!file) {
+                            return;
+                        }
+                        const usable = await control.load(file);
+                        if (usable) {
+                            values[control.key] = file.name;
+                        }
+                        showStatus(!usable);
+                        if (usable) {
+                            notify(true);
+                        }
+                    };
+                    input.click();
+                };
+                chooser.appendChild(browse);
+
+                name = document.createElement("span");
+                name.className = "effect-config-file-name";
+                chooser.appendChild(name);
+            }
+            row.appendChild(chooser);
+
+            // Status
+            status = document.createElement("p");
+            status.className = "effect-config-notice effect-config-file-status";
+            row.appendChild(status);
+        }
+        showStatus(false);
+        return {
+            element: row,
+            setValue: value => {
+                values[control.key] = value;
+                showStatus(false);
+            }
+        };
     }
 
     static createTitleBar(options) {

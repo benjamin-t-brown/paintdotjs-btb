@@ -9,7 +9,7 @@ import uuid
 from datetime import datetime, timezone
 
 from common import (QUEUE, ROOT, RUNS, STOP, RepositoryLease, atomic_json, capture, claude_command, claude_env,
-                    content_fingerprint, control_hashes, git, instructions, load_registry, refresh_status,
+                    content_fingerprint, control_hashes, git, instructions, load_registry, print_status, refresh_status,
                     run_tree, successful_transcript, tool, utc)
 
 
@@ -65,7 +65,8 @@ def main(argv=None, *, lease=None, result_sink=None, overall_deadline=float('inf
                           'logs': str(run_dir)}, indent=2))
         return 0
     if STOP.exists():
-        raise RuntimeError(f'Remove the cancellation file after review: {STOP}')
+        print_status('warning', f'Remove the cancellation file after review: {STOP}', stream=sys.stderr)
+        return 2
     if git('status', '--porcelain') and not args.allow_dirty:
         raise RuntimeError('Repository has edits. Review them, then use --allow-dirty if appropriate.')
     owned_lease = lease is None
@@ -152,6 +153,13 @@ def main(argv=None, *, lease=None, result_sink=None, overall_deadline=float('inf
     if result_sink is not None:
         result_sink.append(result)
     print(json.dumps({k: v for k, v in result.items() if k != 'command'}, indent=2))
+    if result['status'] == 'needs_review' and not result.get('status_summary_error'):
+        print_status('passed', f'{task["id"]} | Verification passed | Review pending')
+    elif result['status'] == 'blocked':
+        print_status('blocked', f'{task["id"]} | {result.get("error") or result["status"]}')
+    else:
+        detail = result.get('status_summary_error') or result['status'].replace('_', ' ')
+        print_status('warning', f'{task["id"]} | {detail}')
     return 0 if result['status'] == 'needs_review' else 1
 
 
@@ -159,5 +167,5 @@ if __name__ == '__main__':
     try:
         sys.exit(main())
     except (OSError, RuntimeError, ValueError) as error:
-        print(f'SUPERVISOR REFUSED: {error}', file=sys.stderr)
+        print_status('blocked', f'SUPERVISOR REFUSED: {error}', stream=sys.stderr)
         sys.exit(2)

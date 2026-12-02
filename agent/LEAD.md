@@ -21,6 +21,8 @@ Unattended workers, planners and reviewers never take this role.
    first, then implements `ready` tasks in order, verifies and reviews each, and stops when nothing is
    eligible. `touch build/agent-runs/STOP` cancels. A single task can run with
    `python3 tools/agent_control/supervise.py --task <id> --execute --allow-dirty` (no review).
+   The last summary line is green for a pass, yellow for warnings or suggestions, and red for blocked work.
+   Redirected output is plain by default. Set `FORCE_COLOR=1` to keep color or `NO_COLOR=1` to disable it.
 4. **Check.** Read `agent/RUN_STATUS.md`, each accepted report under `docs/scratch/`, the probe
    screenshots under `build/`, and spot-check the diff. Blocked tasks: read `blocker`, fix the brief or
    ask the user, then set `ready` and clear `blocker`/`loop_attempts`.

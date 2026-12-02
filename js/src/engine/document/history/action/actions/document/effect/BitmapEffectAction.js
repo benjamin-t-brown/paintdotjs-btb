@@ -93,6 +93,14 @@ class BitmapEffectAction extends DocumentWorkspaceAction {
             return null;
         }
 
+        // Effects that render from an outside image (Fill From Clipboard)
+        // fetch it once, before the layer is read, so the synchronous
+        // renderer and every preview use the same pixels. null: nothing
+        // usable was found and the effect leaves the layer unchanged.
+        const acquired = typeof this.definition.acquireSource === "function"
+            ? await this.definition.acquireSource()
+            : null;
+
         const app = documentWorkspace.getApp();
         const layerIndex = documentWorkspace.getActiveLayerIndex();
         const surface = layer.getSurface();
@@ -114,7 +122,7 @@ class BitmapEffectAction extends DocumentWorkspaceAction {
         };
         const render = values => BitmapEffectEngine.apply(
                 source, surface.getWidth(), surface.getHeight(), this.definition, values,
-                selectionMask
+                selectionMask, acquired
             );
 
         // Some neighborhood effects remain expensive on large images even after
@@ -274,7 +282,7 @@ class BitmapEffectAction extends DocumentWorkspaceAction {
                 present(source);
                 throw error;
             }
-        } else if (this.definition.controls.length === 0) {
+        } else if (this.definition.controls.length === 0 && !this.definition.previewDialog) {
             values = {};
         } else {
             values = await EffectConfigDialog.open({
@@ -283,11 +291,22 @@ class BitmapEffectAction extends DocumentWorkspaceAction {
                 layout: this.definition.dialog,
                 controls: this.definition.controls,
                 values: defaultValues,
+                notice: this.definition.selectionNotice && selectionMask !== null
+                    ? i18n(this.definition.selectionNotice)
+                    : this.definition.fullSelectionNotice && selectionMask === null
+                    ? i18n(this.definition.fullSelectionNotice)
+                    : this.definition.noSourceNotice && acquired === null
+                    ? i18n(this.definition.noSourceNotice) : null,
                 source,
+                selectionBounds: PluginPixels.selectionBounds(
+                    selectionMask, surface.getWidth(), surface.getHeight()),
+                acquired,
                 onPreview: preview
             });
         }
-        if (values === null) {
+        // An effect that cannot work without its outside image (Paste Alpha)
+        // commits nothing when there is none, like Cancel.
+        if (values === null || (this.definition.requireSource === true && acquired === null)) {
             cancelWorker();
             present(source);
             if (workerUrl !== null) {

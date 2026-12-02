@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import signal
 import subprocess
+import sys
 import time
 
 ROOT = Path(os.environ.get('PDJ_AGENT_ROOT', Path(__file__).resolve().parents[2])).resolve()
@@ -25,6 +26,19 @@ CONTROL_FILES = ('AGENTS.md', 'CLAUDE.md', 'agent/RULES.md', 'agent/LEAD.md', 'a
 
 def utc():
     return datetime.now(timezone.utc).isoformat()
+
+
+def print_status(outcome, message, *, stream=None):
+    stream = sys.stdout if stream is None else stream
+    color = {'blocked': 31, 'warning': 33, 'passed': 32}[outcome]
+    # Reports may contain newlines or terminal controls. Keep the summary on one line.
+    message = ''.join(char for char in ' '.join(message.split()) if char.isprintable())
+    line = f'{outcome.upper()} | {message}'
+    force = os.environ.get('FORCE_COLOR')
+    use_color = not os.environ.get('NO_COLOR') and (
+        force != '0' if force else stream.isatty() and os.environ.get('TERM') != 'dumb'
+    )
+    print(f'\x1b[{color}m{line}\x1b[0m' if use_color else line, file=stream, flush=True)
 
 
 def atomic_json(path, data):
@@ -107,10 +121,8 @@ def run_tree(command, *, cwd, stdin_path, stdout_path, stderr_path, deadline, st
                     time.sleep(0.5)
             except KeyboardInterrupt:
                 reason = 'cancelled'
-            if reason != 'exited':
-                kill_group(process)
-            # Descendants left in the group after a normal exit are also terminated.
-            kill_group(process, quiet=True)
+            # Give descendants time to close their own subprocesses after SIGTERM.
+            kill_group(process)
     finally:
         if stdin is not subprocess.DEVNULL:
             stdin.close()
@@ -118,18 +130,21 @@ def run_tree(command, *, cwd, stdin_path, stdout_path, stderr_path, deadline, st
             'seconds': round(time.monotonic() - started, 1)}
 
 
-def kill_group(process, quiet=False):
-    for sig, wait in ((signal.SIGTERM, 5), (signal.SIGKILL, 5)):
+def kill_group(process):
+    for sig in (signal.SIGTERM, signal.SIGKILL):
         try:
             os.killpg(process.pid, sig)
         except (ProcessLookupError, PermissionError):
+            process.poll()
             return
-        try:
-            process.wait(timeout=wait)
-            if quiet:
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            process.poll()
+            try:
+                os.killpg(process.pid, 0)
+            except (ProcessLookupError, PermissionError):
                 return
-        except subprocess.TimeoutExpired:
-            continue
+            time.sleep(0.05)
 
 
 def git(*args, check=True):

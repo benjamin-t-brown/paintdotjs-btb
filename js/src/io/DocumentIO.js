@@ -1082,6 +1082,47 @@ class DocumentIO {
         return blob;
     }
 
+    // The clipboard image as ImageData, or null when the clipboard holds no
+    // decodable image or reading it is denied. Never throws and never alerts,
+    // so effects can fall back quietly.
+    static async readClipboardImageData() {
+        let blob = null;
+        try {
+            blob = await this.readClipboardImage();
+        } catch (_) {
+            return null;
+        }
+        return this.readImageData(blob);
+    }
+
+    // A picked image file (File or Blob) as ImageData, or null when it is
+    // missing or not a decodable image. Never throws and never alerts, so the
+    // caller can leave its state unchanged. Shares the decode path of Open.
+    static async readImageData(blob) {
+        let image = null;
+        try {
+            if (blob === null || blob === undefined) {
+                return null;
+            }
+            image = await this.loadImage(blob);
+            if (!(image.width > 0 && image.height > 0)) {
+                return null;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = image.width;
+            canvas.height = image.height;
+            const context = canvas.getContext("2d", {willReadFrequently: true});
+            context.drawImage(image, 0, 0);
+            return context.getImageData(0, 0, canvas.width, canvas.height);
+        } catch (_) {
+            return null;
+        } finally {
+            if (image !== null && typeof image.close === "function") {
+                image.close();
+            }
+        }
+    }
+
     static async pasteIntoNewImage() {
         const blob = await this.readClipboardImage();
         if (blob === null) {

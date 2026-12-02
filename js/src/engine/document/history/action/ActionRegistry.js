@@ -243,6 +243,17 @@ class ActionRegistry {
         return false;
     }
 
+    // True when any registered action owns this key combination, whether or
+    // not it can currently run. Callers use it to cancel the browser default.
+    static isShortcutBound(event) {
+        for (const action of this.actions.values()) {
+            if (action.matchesShortcutEvent(event)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     static dispatchToolActions(actions, reverse) {
         const activeIndex = actions.findIndex(action => action.isActive());
         const now = Date.now();

@@ -16,10 +16,13 @@ class EffectsMenu extends DropMenuItem {
 
     static CATEGORIES = Object.freeze({
         artistic: [
+            "dreamEffect",
             "inkSketchEffect",
             "linocutEffect",
             "mosaicEffect",
             "oilPaintingEffect",
+            "oilPaintingPlusEffect",
+            "pastelEffect",
             "pencilSketchEffect",
             "pointillismEffect",
             "stainedGlassEffect"
@@ -28,6 +31,7 @@ class EffectsMenu extends DropMenuItem {
             "blurEffect",
             "bokehEffect",
             "fragmentEffect",
+            "gaussianBlurPlusEffect",
             "medianBlurEffect",
             "motionBlurEffect",
             "radialBlurEffect",
@@ -54,6 +58,10 @@ class EffectsMenu extends DropMenuItem {
             "twistEffect",
             "wavesEffect"
         ],
+        fill: [
+            "fillFromClipboardEffect",
+            "fillFromFileEffect"
+        ],
         noise: [
             "addNoiseEffect",
             "frostedGlassEffect",
@@ -61,30 +69,62 @@ class EffectsMenu extends DropMenuItem {
         ],
         object: [
             "alphaToGrayEffect",
+            "bevelObjectEffect",
             "dropShadowEffect",
+            "featherObjectEffect",
             "grayToAlphaEffect",
+            "innerShadowObjectEffect",
             "morphologyEffect",
-            "outlineEffect"
+            "objectShadowEffect",
+            "outlineEffect",
+            "outlineObjectEffect",
+            "pasteAlphaEffect"
         ],
         photo: [
             "glowEffect",
+            "landscapeEffect",
+            "levelHorizonEffect",
+            "memeMakerEffect",
+            "photoAdjustmentsEffect",
             "redEyeRemoveEffect",
+            "removeDustEffect",
+            "seamCarvingHorizontalEffect",
+            "seamCarvingVerticalEffect",
             "sharpenEffect",
             "softenPortraitEffect",
             "straightenEffect",
-            "vignetteEffect"
+            "vignetteEffect",
+            "vignettePlusEffect"
         ],
         render: [
             "cloudsEffect",
             "gridCheckerboardEffect",
             "juliaFractalEffect",
-            "mandelbrotFractalEffect"
+            "mandelbrotFractalEffect",
+            "polygonStarsEffect",
+            "dimensionsEffect",
+            "flamesEffect",
+            "hsvGradientsEffect",
+            "calendarEffect",
+            "chartEffect"
+        ],
+        selection: [
+            "outlineSelectionEffect",
+            "blurSelectionEdgeEffect",
+            "featherSelectionEffect",
+            "bevelSelectionEffect",
+            "innerShadowSelectionEffect"
         ],
         stylize: [
             "edgeDetectEffect",
             "embossEffect",
+            "floydSteinbergDitheringEffect",
             "halftoneEffect",
             "reliefEffect"
+        ],
+        textFormations: [
+            "outlinedGradientTextEffect",
+            "creativeTextProEffect"
         ]
     });
 

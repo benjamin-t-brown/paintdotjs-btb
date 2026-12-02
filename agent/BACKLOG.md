@@ -58,6 +58,20 @@ New built-ins go in `BitmapEffectEngine` (`EFFECTS`/`DEFINITIONS`) and need the 
 Every performance task measures before and after on a fixed synthetic image, and the output pixels
 must be identical (see agent/RULES.md).
 
+### Future desktop performance comparison
+
+**perf-desktop-shell**. Evaluate ways to make paint.js start faster, feel more responsive, and use
+less memory. This item is deferred for future queueing. See [request R1](../docs/requests/2026-11-30-3.md).
+
+- Compare the same editor build in Electron, the existing PWA, and a minimal Tauri shell on the
+  same machine and document. Record installer size, time to first usable canvas, idle and peak
+  memory across the relevant processes, brush latency, and effect preview time on a fixed 4K image.
+- Check file open and save, image clipboard, and keyboard shortcuts in the candidate shell. Record
+  the work needed for window handling and updates. Confirm the results on each supported desktop
+  platform before deciding on a migration.
+- Profile large image buffers and undo history in the existing editor to see which optimizations
+  would improve both desktop and web. Use the measurements to decide whether a shell port is worthwhile.
+
 ## Suggested first batch
 
 These are small, independent and easy to verify, which is a good way to prove out the loop:
