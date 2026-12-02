@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: desktop-release
@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   version:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     outputs:
       release: ${{ steps.version.outputs.changed }}
@@ -37,11 +38,30 @@ jobs:
             exit 1
           fi
 
-  linux:
+  desktop:
+    name: Build ${{ matrix.platform }} x64
     needs: version
     if: needs.version.outputs.release == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux
+            runner: ubuntu-latest
+            targets: --linux AppImage deb --x64
+            files: |
+              dist/*.AppImage
+              dist/*.deb
+              dist/latest-linux.yml
+          - platform: windows
+            runner: windows-latest
+            targets: --win nsis --x64
+            files: |
+              dist/*.exe
+              dist/*.blockmap
+              dist/latest.yml
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -50,20 +70,30 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run desktop:build
-      - run: npx electron-builder --linux AppImage deb --x64 --publish never
+      - name: Package desktop app
+        shell: bash
+        env:
+          PACKAGING_TARGETS: ${{ matrix.targets }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const [owner, repo] = process.env.GITHUB_REPOSITORY.split('/');
+          const config = require('./package.json').build;
+          config.publish = [{provider: 'github', owner, repo, releaseType: 'release'}];
+          fs.writeFileSync(path.join(process.env.RUNNER_TEMP, 'electron-builder.json'), JSON.stringify(config));
+          NODE
+          read -r -a targets <<< "$PACKAGING_TARGETS"
+          npx electron-builder --config "$RUNNER_TEMP/electron-builder.json" "${targets[@]}" --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: desktop-linux
-          path: |
-            dist/*.AppImage
-            dist/*.deb
-            dist/*.blockmap
-            dist/latest-linux.yml
+          name: desktop-${{ matrix.platform }}
+          path: ${{ matrix.files }}
           if-no-files-found: error
 
   macos:
     needs: version
-    if: needs.version.outputs.release == 'true'
+    if: github.repository == 'LabyStudio/paintdotjs' && needs.version.outputs.release == 'true'
     runs-on: macos-15
     timeout-minutes: 45
     env:
@@ -127,7 +157,7 @@ jobs:
 
   flatpak:
     needs: version
-    if: needs.version.outputs.release == 'true'
+    if: github.repository == 'LabyStudio/paintdotjs' && needs.version.outputs.release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -156,8 +186,16 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: [version, linux, macos, flatpak]
+    needs: [version, desktop, macos, flatpak]
+    if: >-
+      !cancelled() &&
+      needs.version.outputs.release == 'true' &&
+      needs.desktop.result == 'success' &&
+      (github.repository != 'LabyStudio/paintdotjs' ||
+      (needs.macos.result == 'success' && needs.flatpak.result == 'success'))
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v6
         with:
@@ -168,6 +206,7 @@ jobs:
           path: release-artifacts
           merge-multiple: true
       - name: Generate release notes
+        if: github.repository == 'LabyStudio/paintdotjs'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.version }}
@@ -183,6 +222,7 @@ jobs:
           node .github/scripts/generate-release-notes.cjs \
             "$commit_range" "$changelog_url" release-notes.md
       - name: Publish GitHub Release
+        if: github.repository == 'LabyStudio/paintdotjs'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -190,9 +230,33 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "paint.js ${{ needs.version.outputs.version }}" \
             --notes-file release-notes.md
+      - name: Stage GitHub Release draft
+        if: github.repository != 'LabyStudio/paintdotjs'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          if existing=$(gh release view "$tag" --json isDraft,targetCommitish); then
+            if ! jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha' <<< "$existing" >/dev/null; then
+              echo "Release $tag already exists and is not a draft for this commit." >&2
+              exit 1
+            fi
+          else
+            cat > release-notes.md <<'NOTES'
+          This fork provides paint.js builds for 64-bit Linux and Windows.
+
+          - Linux: AppImage and Debian package (.deb).
+          - Windows: NSIS installer (.exe), unsigned.
+          NOTES
+            gh release create "$tag" --draft --target "$GITHUB_SHA" \
+              --title "paint.js $VERSION" --notes-file release-notes.md
+          fi
+          gh release upload "$tag" release-artifacts/* --clobber
 
   aur:
     needs: [version, release]
+    if: github.repository == 'LabyStudio/paintdotjs'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
