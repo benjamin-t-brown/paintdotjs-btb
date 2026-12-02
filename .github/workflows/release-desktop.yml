@@ -62,7 +62,7 @@ jobs:
               dist/latest-linux.yml
           - platform: windows
             runner: windows-latest
-            targets: --win nsis --x64
+            targets: --win --x64
             files: |
               dist/*.exe
               dist/*.blockmap
@@ -90,6 +90,50 @@ jobs:
           NODE
           read -r -a targets <<< "$PACKAGING_TARGETS"
           npx electron-builder --config "$RUNNER_TEMP/electron-builder.json" "${targets[@]}" --publish never
+      - name: Verify portable executable starts
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          $portable = Get-Item dist/*-portable.exe
+          $temporary = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP "paintdotjs-portable-smoke")
+          $env:TEMP = $temporary.FullName
+          $env:TMP = $temporary.FullName
+          $profile = Join-Path $temporary.FullName "profile"
+          $portFile = Join-Path $profile "DevToolsActivePort"
+          $launcher = Start-Process -FilePath $portable.FullName -PassThru -ArgumentList @(
+            "--user-data-dir=`"$profile`"", "--remote-debugging-address=127.0.0.1", "--remote-debugging-port=0"
+          )
+          try {
+            $deadline = [DateTime]::UtcNow.AddSeconds(60)
+            while ([DateTime]::UtcNow -lt $deadline) {
+              if ($launcher.HasExited) {
+                throw "The portable launcher exited with code $($launcher.ExitCode)."
+              }
+              if (Test-Path -LiteralPath $portFile) {
+                $port = Get-Content -LiteralPath $portFile -TotalCount 1
+                try {
+                  $pages = Invoke-RestMethod -Uri "http://127.0.0.1:$port/json/list" -TimeoutSec 2
+                } catch {
+                  Start-Sleep -Seconds 1
+                  continue
+                }
+                if ($pages | Where-Object { $_.url -like 'paintjs://app/index.html*' }) {
+                  Write-Host "The portable executable opened the editor."
+                  return
+                }
+              }
+              Start-Sleep -Seconds 1
+            }
+            throw "The portable executable did not open the editor within 60 seconds."
+          } finally {
+            if (!$launcher.HasExited) {
+              taskkill.exe /PID $launcher.Id /T /F | Out-Null
+              if (!$launcher.WaitForExit(5000)) {
+                throw "The portable smoke process did not exit."
+              }
+            }
+            Remove-Item -LiteralPath $temporary.FullName -Recurse -Force
+          }
       - uses: actions/upload-artifact@v6
         with:
           name: desktop-${{ matrix.platform }}

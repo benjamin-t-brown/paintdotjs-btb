@@ -247,7 +247,11 @@
       "sign": false
     },
     "win": {
-      "icon": "assets/icon.ico"
+      "icon": "assets/icon.ico",
+      "target": ["nsis", "portable"]
+    },
+    "portable": {
+      "artifactName": "paintdotjs-btb-${version}-${os}-${arch}-portable.${ext}"
     },
     "linux": {
       "icon": "assets/icon.png",

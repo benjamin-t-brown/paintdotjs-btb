@@ -20,8 +20,10 @@ macOS, and the web.
 
 ## Installation
 
-Download the Linux x64 AppImage or Debian package, or the Windows x64 installer, from
+The Linux x64 AppImage and Debian package and the Windows x64 installer and portable executable
+are available from
 [paint.js BTB Releases](https://github.com/benjamin-t-brown/paintdotjs-btb/releases).
+On Windows, open the `-portable.exe` file to launch directly.
 
 ## Upstream builds
 

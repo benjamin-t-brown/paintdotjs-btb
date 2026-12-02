@@ -18,7 +18,7 @@ class SettingsUpdatesEntry extends SettingsEntry {
         this.addHeading("Updates");
         this.addCheckbox("updates.automatic", "Automatically check for updates", {
             disabled: true,
-            note: isApp ? "Desktop releases check automatically shortly after startup." :
+            note: isApp ? "Installed desktop releases check automatically shortly after startup." :
                 "The installed web app checks automatically while it is open."
         });
         this.addCheckbox("updates.prerelease", "Also check for pre-release versions", {
@@ -40,7 +40,9 @@ class SettingsUpdatesEntry extends SettingsEntry {
             this.setStatus("Checking GitHub Releases for a newer desktop version...");
             try {
                 const result = await window.desktopUpdater.check();
-                if (!result.supported) {
+                if (result.portable) {
+                    this.setStatus("Download a newer portable executable from GitHub Releases to update.");
+                } else if (!result.supported) {
                     if (!result.managed) {
                         this.setStatus("Update checks are available in packaged desktop releases.");
                     } else {
